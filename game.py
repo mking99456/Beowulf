@@ -9,12 +9,14 @@ from input import gather_input
 from update import update_player
 from Config.config import DEFAULT_PHYSICS_PROFILE, SCREEN, WORLD
 import Utilities.background as background
+from enum import Enum, auto
+from Utilities.camera import Camera
 
-
-@dataclass
-class GameTickResult:
-    quit_requested: bool = False
-    game_complete: bool = False
+class GameEvent(Enum):
+    NONE = auto()
+    PAUSE_REQUESTED = auto()
+    LEVEL_COMPLETE = auto()
+    GAME_COMPLETE = auto()
 
 
 class Game:
@@ -28,6 +30,7 @@ class Game:
         self.screen = screen
         self.clock = clock
         self.player = player
+        self.camera = Camera(self.screen.get_size())
 
         self.current_level_id = None
         self.level = None
@@ -55,6 +58,8 @@ class Game:
         self._reset_level_state()
         self._apply_player_spawn()
 
+        self.camera.snap_to(self.player,self.level.world_size)
+
     def _reset_level_state(self):
         self.carried_item = None
         self.delivered_items = 0
@@ -71,18 +76,19 @@ class Game:
     def restart_level(self):
         # build_level() returns fresh groups and fresh objects.
         self.load_level(self.current_level_id)
-
-    def complete_level(self):
+    
+    def advance_level(self):
         completed_level_id = self.current_level_id
         next_level_id = self.level.next_level_id
 
         self.completed_levels.add(completed_level_id)
 
         if next_level_id is None:
-            return False
+            raise RuntimeError(
+                "Cannot advance: current level has no next level."
+            )
 
         self.load_level(next_level_id)
-        return True
     
     def _handle_hazards(self):
         hazard = self._collided_sprite(
@@ -158,14 +164,17 @@ class Game:
 
         #if self.delivered_items >= self.level.required_deliveries:
     
-    def _draw_carried_item(self):
+    def _draw_carried_item(
+        self,
+        player_screen_rect,
+    ):
         if self.carried_item is None:
             return
 
         rect = self.carried_item.image.get_rect(
             midbottom=(
-                self.player.rect.centerx,
-                self.player.rect.top - 5,
+                player_screen_rect.centerx,
+                player_screen_rect.top - 5,
             )
         )
 
@@ -174,31 +183,50 @@ class Game:
             rect,
         )
 
+    def _draw_group(self, group):
+        for sprite in group:
+            screen_rect = self.camera.apply_rect(
+                sprite.rect
+            )
+
+            self.screen.blit(
+                sprite.image,
+                screen_rect,
+            )
+
     def render(self):
         self.screen.fill("black")
         
         #Update below to be level-dependent
         background.create_full_background(self.screen, is_day=True)
 
-        self.level.platforms.draw(self.screen)
-        self.level.safe_zones.draw(self.screen)
-        self.level.collectibles.draw(self.screen)
-        self.level.hazards.draw(self.screen)
-        self.level.enemies.draw(self.screen)
+        self._draw_group(self.level.platforms)
+        self._draw_group(self.level.safe_zones)
+        self._draw_group(self.level.collectibles)
+        self._draw_group(self.level.hazards)
+        self._draw_group(self.level.enemies)
 
-        self.player.draw(self.screen)
-        self._draw_carried_item()
+        player_screen_rect = self.camera.apply_rect(
+            self.player.rect
+        )
+
+        self.screen.blit(
+            self.player.image,
+            player_screen_rect,
+        )
+
+        self._draw_carried_item(
+            player_screen_rect
+        )
 
         pygame.display.flip()
 
-    def tick(self) -> GameTickResult:
-        dt = self.clock.tick(SCREEN.fps) / 1000.0
-        intent = gather_input()
+    def update(self, dt, events) -> GameEvent:
+        #dt = self.clock.tick(SCREEN.fps) / 1000.0
+        intent = gather_input(events)
 
-        if intent.quit:
-            return GameTickResult(
-                quit_requested=True
-            )
+        if intent.pause_requested:
+            return GameEvent.PAUSE_REQUESTED
 
         update_player(
             player=self.player,
@@ -215,24 +243,18 @@ class Game:
 
         if self._handle_hazards():
             self.restart_level()
-            self.render()
-            return GameTickResult()
+            self.camera.snap_to(self.player, self.level.world_size)
+            return GameEvent.NONE
+        
         self._handle_collectibles()
         self._handle_safe_zones()
 
-        game_complete = False
+        if (self.delivered_items >= self.level.required_deliveries):
+            if self.level.next_level_id is None:
+                return GameEvent.GAME_COMPLETE
+            
+            return GameEvent.LEVEL_COMPLETE
 
-        if (
-            self.delivered_items
-            >= self.level.required_deliveries
-        ):
-            loaded_next_level = self.complete_level()
+        self.camera.follow(self.player, self.level.world_size)
 
-            if not loaded_next_level:
-                game_complete = True
-
-        self.render()
-
-        return GameTickResult(
-            game_complete=game_complete
-        )
+        return GameEvent.NONE

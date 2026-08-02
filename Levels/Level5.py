@@ -1,0 +1,71 @@
+import pygame
+
+from Levels.Level import Level, PlayerSpawn
+from Entities.Avatar import InGameObject, Geometry
+from Config.config import PhysicsOverrides
+from Entities import object_factory
+from Config.config import SCREEN
+
+
+
+def build_level() -> Level:
+    platforms = pygame.sprite.Group()
+    collectibles = pygame.sprite.Group()
+    safe_zones = pygame.sprite.Group()
+    hazards = pygame.sprite.Group()
+    enemies = pygame.sprite.Group()
+
+    collectibles.add(
+        object_factory.make_collectible(
+            name="Med Tennis Ball",
+            position=(1300, 400),
+        )
+    )
+
+    platforms.add(
+        object_factory.make_platform(
+            name="Far Platform",
+            position=(1800, 450),
+            width=400,
+        )
+    )
+
+    collectibles.add(
+        object_factory.make_collectible(
+            name="Far Tennis Ball",
+            position=(2100, 400),
+        )
+    )
+
+    safe_zones.add(
+        object_factory.make_safe_zone(
+            name="Far Dog House",
+            position=(2900, 500),
+        )
+    )
+
+    
+    return Level(
+        level_id="Level5",
+        display_name="Big world!",
+
+        player_spawn=PlayerSpawn(
+            position=pygame.Vector2(100, 150),
+            velocity=pygame.Vector2(100, -1000),
+            facing_direction=1,
+        ),
+
+        world_size=pygame.Vector2(
+            3200,
+            SCREEN.height,
+        ),
+
+        platforms=platforms,
+        collectibles=collectibles,
+        safe_zones=safe_zones,
+        hazards=hazards,
+        enemies=enemies,
+
+        required_deliveries=2,
+        next_level_id=None,
+    )

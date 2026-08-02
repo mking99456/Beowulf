@@ -6,19 +6,17 @@ from dataclasses import dataclass
 class PlayerIntent:
     move_dir: pygame.Vector2   # normalized (x,y) direction
     jump_pressed: bool         # True only on KEYDOWN this frame
-    quit: bool
+    pause_requested: bool
 
-def gather_input() -> PlayerIntent:
+def gather_input(events) -> PlayerIntent:
     jump_pressed = False
-    quit_game = False
+    pause_requested = False
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            quit_game = True
-        elif event.type == pygame.KEYDOWN:
+    for event in events:
+        if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
-                quit_game = True
-            elif event.key == pygame.K_SPACE:
+                pause_requested = True
+            elif event.key == pygame.K_RSHIFT or event.key == pygame.K_LSHIFT or event.key == pygame.K_SPACE:
                 jump_pressed = True
 
     keys = pygame.key.get_pressed()
@@ -30,4 +28,4 @@ def gather_input() -> PlayerIntent:
     if move.length_squared() > 0:
         move = move.normalize()
 
-    return PlayerIntent(move_dir=move, jump_pressed=jump_pressed, quit=quit_game)
+    return PlayerIntent(move_dir=move, jump_pressed=jump_pressed, pause_requested=pause_requested)

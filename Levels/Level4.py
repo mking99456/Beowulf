@@ -106,5 +106,5 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=2,
-        next_level_id=None,
+        next_level_id="Level5",
     )
