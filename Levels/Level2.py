@@ -2,7 +2,7 @@
 
 import pygame
 
-from Levels.Level import Level
+from Levels.Level import Level, PlayerSpawn, LevelPhysics
 from Entities.Avatar import InGameObject, Geometry
 
 
@@ -102,13 +102,19 @@ def build_level() -> Level:
     )
 
     return Level(
-        player_start=pygame.Vector2(100, 400),
-        player_initial_velocity=pygame.Vector2(0,0),
+        level_id = "Level2",
+        display_name = "The Backyard 2",
+        player_spawn=PlayerSpawn(
+            position=pygame.Vector2(150, 450),
+            velocity=pygame.Vector2(0, 0),
+            facing_direction=1,
+        ),
+        world_size = pygame.Vector2(1000,1200),
         platforms=platforms,
         collectibles=collectibles,
         safe_zones=safe_zones,
         hazards=hazards,
         enemies=enemies,
         required_deliveries=1,
-        next_level_id = None
+        next_level_id = "Level3"
     )

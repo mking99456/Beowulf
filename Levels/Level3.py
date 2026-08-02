@@ -1,0 +1,100 @@
+# Levels/Level3.py
+
+import pygame
+
+from Levels.Level import Level, PlayerSpawn, LevelPhysics
+from Entities.Avatar import InGameObject, Geometry
+
+
+def build_level() -> Level:
+    platforms = pygame.sprite.Group()
+    collectibles = pygame.sprite.Group()
+    safe_zones = pygame.sprite.Group()
+    hazards = pygame.sprite.Group()
+    enemies = pygame.sprite.Group()
+
+    platforms.add(
+        InGameObject(
+            name="Starting Platform",
+            position=(100, 550),
+            geometry=Geometry(
+                shape_type="rectangle",
+                width=400,
+                height=30,
+                color="gray",
+            ),
+            kind="platform",
+        )
+    )
+
+    # ---------------------------------------------------------
+    # Collectible
+    # ---------------------------------------------------------
+
+    collectibles.add(
+        InGameObject(
+            name="TennisBall",
+            position=(800, 450),
+            geometry=Geometry(
+                shape_type="circle",
+                width=25,
+                height=25,
+                color="yellow",
+            ),
+            kind="collectible",
+        )
+    )
+
+    # ---------------------------------------------------------
+    # Safe zone
+    # ---------------------------------------------------------
+
+    safe_zones.add(
+        InGameObject(
+            name="DogHouse",
+            position=(1050, 500),
+            geometry=Geometry(
+                shape_type="rectangle",
+                width=100,
+                height=100,
+                color="green",
+            ),
+            kind="safe_zone",
+        )
+    )
+
+    return Level(
+        level_id="Level3",
+        display_name="The Backyard 3",
+
+        player_spawn=PlayerSpawn(
+            position=pygame.Vector2(150, 450),
+            velocity=pygame.Vector2(0, 0),
+            facing_direction=1,
+        ),
+
+        physics=LevelPhysics(
+            gravity=9.8,
+            ground_friction=10.0,
+            air_friction=1.0,
+            move_accel_ground=30.0,
+            move_accel_air=8.0,
+            max_speed=8.0,
+            jump_velocity=10.0,
+            collision_restitution=0.0,
+        ),
+
+        world_size=pygame.Vector2(1280, 720),
+
+        platforms=platforms,
+        collectibles=collectibles,
+        safe_zones=safe_zones,
+        hazards=hazards,
+        enemies=enemies,
+
+        required_deliveries=1,
+        next_level_id="Level4",
+
+        #background_id="backyard_day",
+        #music_id="backyard_theme",
+    )

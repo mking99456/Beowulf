@@ -1,35 +1,44 @@
 # game.py
-#Class Game covers game-state interactions
+
+from dataclasses import dataclass
 
 import pygame
-import Utilities.background as background
-from Utilities.player_coordinates import display_player_coordinates
+
+from Levels.level_loader import load_level
 from input import gather_input
 from update import update_player
 from Config.config import SCREEN, WORLD
-from enum import Enum, auto
-from Levels.level_loader import load_level
+import Utilities.background as background
 
 
-class GameStatus(Enum):
-    RUNNING = auto()
-    MENU = auto()
-    PLAYING = auto()
-    PAUSED = auto()
-    PLAYER_FAINT = auto()
-    LEVEL_COMPLETE = auto()
-    GAME_COMPLETE = auto()
+@dataclass
+class GameTickResult:
+    quit_requested: bool = False
+    game_complete: bool = False
+
 
 class Game:
-    def __init__(self, screen, clock, player, starting_level_id):
+    def __init__(
+        self,
+        screen,
+        clock,
+        player,
+        starting_level_id,
+    ):
         self.screen = screen
         self.clock = clock
         self.player = player
-        self.current_level_id = starting_level_id
+
+        self.current_level_id = None
         self.level = None
 
-        self.running = True
-        self.status = GameStatus.RUNNING
+        # Persistent playthrough state
+        self.inventory = []
+        self.completed_levels = set()
+
+        # Per-level state
+        self.carried_item = None
+        self.delivered_items = 0
 
         self.load_level(starting_level_id)
 
@@ -37,93 +46,37 @@ class Game:
         self.level = load_level(level_id)
         self.current_level_id = level_id
 
-        self.player.set_position(
-            self.level.player_start
-        )
-        self.player.set_velocity(
-            self.level.player_initial_velocity
-        )
+        self._reset_level_state()
+        self._apply_player_spawn()
 
+    def _reset_level_state(self):
         self.carried_item = None
         self.delivered_items = 0
-        self.status = GameStatus.PLAYING
+
+    def _apply_player_spawn(self):
+        spawn = self.level.player_spawn
+
+        self.player.set_position(spawn.position)
+        self.player.set_velocity(spawn.velocity)
+
+        # Useful once the player supports directional animation.
+        self.player.facing_direction = spawn.facing_direction
 
     def restart_level(self):
+        # build_level() returns fresh groups and fresh objects.
         self.load_level(self.current_level_id)
 
-    def load_next_level(self):
+    def complete_level(self):
+        completed_level_id = self.current_level_id
         next_level_id = self.level.next_level_id
 
+        self.completed_levels.add(completed_level_id)
+
         if next_level_id is None:
-            self.status = GameStatus.GAME_COMPLETE
-            return
+            return False
 
         self.load_level(next_level_id)
-
-    def _reset_player(self):
-        self.player.set_position(self.level.player_start)
-        self.player.set_velocity(self.level.player_initial_velocity)
-
-    def _draw_level(self):
-        draw_order = (
-            self.level.platforms,
-            self.level.safe_zones,
-            self.level.goals,
-            self.level.collectibles,
-            self.level.hazards,
-            self.level.enemies,
-        )
-
-        for group in draw_order:
-            group.draw(self.screen)
-
-    def render(self):
-        #background.create_full_background(self.screen, is_day=False, image_path=os.path.join('Image/Background', 'Bonnie.png'))
-        background.create_full_background(self.screen, is_day=True)
-
-        self._draw_level()
-        self.player.draw(self.screen)
-        self._draw_carried_item()
-
-        if SCREEN.show_player_coordinates:
-            display_player_coordinates(self.screen, self.player)
-
-        pygame.display.flip()
-
-    def _draw_carried_item(self):
-        """
-        Render the carried item just above the player.
-
-        The item has been removed from its level group, but its image and rect
-        still exist.
-        """
-        if self.carried_item is None:
-            return
-
-        carried_rect = self.carried_item.image.get_rect(
-            midbottom=(
-                self.player.rect.centerx,
-                self.player.rect.top - 5,
-            )
-        )
-
-        self.screen.blit(
-            self.carried_item.image,
-            carried_rect,
-        )
-
-    @staticmethod
-    def _collided_sprite(player, group):
-        """
-        Return one colliding sprite from group, or None.
-
-        collide_mask uses the image masks created by InGameObject.
-        """
-        return pygame.sprite.spritecollideany(
-            player,
-            group,
-            collided=pygame.sprite.collide_mask,
-        )
+        return True
     
     def _handle_hazards(self):
         hazard = self._collided_sprite(
@@ -137,10 +90,17 @@ class Game:
         )
 
         if hazard is not None or enemy is not None:
-            self.status = GameStatus.PLAYER_FAINT
             return True
 
         return False
+    
+    @staticmethod
+    def _collided_sprite(player, group):
+        return pygame.sprite.spritecollideany(
+            player,
+            group,
+            collided=pygame.sprite.collide_mask,
+        )
 
     def _handle_collectibles(self):
         """
@@ -190,53 +150,80 @@ class Game:
             f"{self.level.required_deliveries}"
         )
 
-        if self.delivered_items >= self.level.required_deliveries:
-            self.status = GameStatus.LEVEL_COMPLETE
-
-    def _handle_state_transitions(self):
-        if self.status is GameStatus.PLAYER_FAINT:
-            self.restart_level()
-
-        elif self.status is GameStatus.LEVEL_COMPLETE:
-            self.load_next_level()
-
-        elif self.status is GameStatus.GAME_COMPLETE:
-            self.running = False
-
-    def _handle_gameplay_interactions(self):
-        """
-        Process interactions after player movement is complete.
-
-        Hazards are checked first so the player cannot collect or deliver
-        an item on the same frame that they die.
-        """
-        if self._handle_hazards():
+        #if self.delivered_items >= self.level.required_deliveries:
+    
+    def _draw_carried_item(self):
+        if self.carried_item is None:
             return
 
+        rect = self.carried_item.image.get_rect(
+            midbottom=(
+                self.player.rect.centerx,
+                self.player.rect.top - 5,
+            )
+        )
+
+        self.screen.blit(
+            self.carried_item.image,
+            rect,
+        )
+
+    def render(self):
+        self.screen.fill("black")
+        
+        #Update below to be level-dependent
+        background.create_full_background(self.screen, is_day=True)
+
+        self.level.platforms.draw(self.screen)
+        self.level.safe_zones.draw(self.screen)
+        self.level.collectibles.draw(self.screen)
+        self.level.hazards.draw(self.screen)
+        self.level.enemies.draw(self.screen)
+
+        self.player.draw(self.screen)
+        self._draw_carried_item()
+
+        pygame.display.flip()
+
+    def tick(self) -> GameTickResult:
+        dt = self.clock.tick(SCREEN.fps) / 1000.0
+        intent = gather_input()
+
+        if intent.quit:
+            return GameTickResult(
+                quit_requested=True
+            )
+
+        update_player(
+            player=self.player,
+            intent=intent,
+            dt=dt,
+            screen_h=self.screen.get_height(),
+            ground_h=WORLD.ground_height,
+            platforms=self.level.platforms,
+            #physics_profile=self.level.physics,
+        )
+
+        if self._handle_hazards():
+            self.restart_level()
+            self.render()
+            return GameTickResult()
         self._handle_collectibles()
         self._handle_safe_zones()
 
-    def tick(self):
-        dt = self.clock.tick(SCREEN.fps) / 1000.0
-        intent = gather_input()
-        if intent.quit:
-            self.running = False
-            return 0
+        game_complete = False
 
-        update_player(
-            self.player,
-            intent,
-            dt,
-            self.screen.get_height(),
-            WORLD.ground_height,
-            platforms = self.level.platforms
-        )
+        if (
+            self.delivered_items
+            >= self.level.required_deliveries
+        ):
+            loaded_next_level = self.complete_level()
 
-        self._handle_gameplay_interactions()
+            if not loaded_next_level:
+                game_complete = True
+
         self.render()
 
-    def run(self):
-        while self.running:
-            self.tick()
-            self._handle_state_transitions()
-
+        return GameTickResult(
+            game_complete=game_complete
+        )

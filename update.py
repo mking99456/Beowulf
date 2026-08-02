@@ -3,6 +3,12 @@ import pygame
 import Utilities.physics as physics
 from Config.config import SCREEN, PLAYER, WORLD, PHYSICS
 
+REST_EPS = 1e-3
+MAX_COLLISIONS_PER_FRAME = 4
+TIME_EPS = 1e-9
+PLATFORM_POSITION_TOLERANCE = 2.0
+PLATFORM_CONTACT_EPS = 1e-6
+
 def get_supporting_platform(
     pos: pygame.Vector2,
     extent_x: float,
@@ -40,20 +46,6 @@ def get_supporting_platform(
 
     return None
 
-def is_on_platform(player, platforms) -> bool:
-    return (
-        get_supporting_platform(
-            pygame.Vector2(player.get_position()),
-            float(player.avatar_extent.x),
-            float(player.avatar_extent.y),
-            platforms,
-        )
-        is not None
-    )
-
-def is_on_ground(player, screen_h, ground_h) -> bool:
-    return player.get_bottom() >= screen_h - ground_h
-
 def _will_cross_ground(pos, vel, ay, dt, ground_y, extent_y) -> bool:
     bottom0 = pos.y + extent_y
     bottom1 = bottom0 + vel.y * dt + 0.5 * ay * dt * dt
@@ -74,8 +66,6 @@ def _toi_ground_quadratic(pos: pygame.Vector2, vel: pygame.Vector2, ay: float, t
     if t is None or t > t_max:
         return None
     return t
-
-PLATFORM_CONTACT_EPS = 1e-6
 
 def _toi_platform_quadratic(
     pos: pygame.Vector2,
@@ -222,8 +212,6 @@ def _toi_wall_linear(pos: pygame.Vector2, vel: pygame.Vector2, t_max: float, x_m
 
     return min(candidates, key=lambda p: p[0])
 
-PLATFORM_POSITION_TOLERANCE = 2.0
-
 def _reflect_vertical_velocity(
     velocity: pygame.Vector2,
     restitution: float,
@@ -267,7 +255,6 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
     extent_y = float(player.avatar_extent.y)
 
     ground_y = float(screen_h - ground_h)
-    REST_EPS = 1e-3
 
     supporting_platform = get_supporting_platform(
         pos,
@@ -324,16 +311,11 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
     ay = float(physics.GRAVITY_PX_PER_S2)  # px/s^2 :contentReference[oaicite:3]{index=3}
     accel = pygame.Vector2(0.0, ay)
 
-    ground_y = float(screen_h - ground_h)
-    extent_x = float(player.avatar_extent.x)
-    extent_y = float(player.avatar_extent.y)
-
     # Walls define allowed x range for the *left* of the avatar
     x_min = 0.0
     x_max = float(SCREEN.width) - extent_x
 
     # ---- Ground constraint pre-pass (fix sinking at rest) ----
-    REST_EPS = 1e-3  # px/s; small threshold for "resting"
     bottom0 = pos.y + extent_y
 
     if bottom0 >= ground_y:
@@ -370,9 +352,6 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
     # Unified collision loop
         # Expensive path: resolve global floor/wall collisions with TOI.
     t_left = dt
-
-    MAX_COLLISIONS_PER_FRAME = 4
-    TIME_EPS = 1e-9
 
     for _ in range(MAX_COLLISIONS_PER_FRAME):
         t_ground = None
