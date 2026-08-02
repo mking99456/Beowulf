@@ -1,5 +1,5 @@
 # config.py
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 
 @dataclass(frozen=True)
 class ScreenConfig:
@@ -41,13 +41,100 @@ class PlayerConfig:
 @dataclass(frozen=True)
 class PhysicsConfig:
     gravity: float = 9.81  # meters / second^2
-    inelastic_collision_factor: float = 0.2  # fraction of velocity retained after collision
+    collision_restitution: float = 0.2  # fraction of velocity retained after collision
     
     # Below this reflected speed, regard the object as resting.
     resting_velocity_threshold = 1e-3  # pixels per second
 
 
+@dataclass(frozen=True)
+class PhysicsProfile:
+    """
+    Complete runtime physics configuration.
+
+    Every field must have a concrete value before gameplay begins.
+    """
+    gravity: float
+
+    ground_friction: float
+    air_friction: float
+
+    move_accel_ground: float
+    move_accel_air: float
+
+    max_speed: float
+    jump_velocity: float
+
+    collision_restitution: float
+    resting_velocity_threshold: float
+
+    allow_midair_jump: bool
+    enable_vertical_intent: bool
+
+
+@dataclass(frozen=True)
+class PhysicsOverrides:
+    """
+    Optional per-level changes.
+
+    None means: use the global default.
+    """
+    gravity: float | None = None
+
+    ground_friction: float | None = None
+    air_friction: float | None = None
+
+    move_accel_ground: float | None = None
+    move_accel_air: float | None = None
+
+    max_speed: float | None = None
+    jump_velocity: float | None = None
+
+    collision_restitution: float | None = None
+    resting_velocity_threshold: float | None = None
+
+    allow_midair_jump: bool | None = None
+    enable_vertical_intent: bool | None = None
+
+    def resolve(
+        self,
+        defaults: PhysicsProfile,
+    ) -> PhysicsProfile:
+        """
+        Return a complete profile formed from global defaults plus any
+        values explicitly supplied by this level.
+        """
+        overrides = {
+            field_info.name: getattr(self, field_info.name)
+            for field_info in fields(self)
+            if getattr(self, field_info.name) is not None
+        }
+
+        return replace(
+            defaults,
+            **overrides,
+        )
+
 SCREEN = ScreenConfig()
 WORLD  = WorldConfig()
 PLAYER = PlayerConfig()
 PHYSICS = PhysicsConfig()
+
+DEFAULT_PHYSICS_PROFILE = PhysicsProfile(
+    gravity=PHYSICS.gravity,
+
+    ground_friction=PLAYER.ground_friction,
+    air_friction=PLAYER.air_friction,
+
+    move_accel_ground=PLAYER.move_accel_ground,
+    move_accel_air=PLAYER.move_accel_air,
+
+    max_speed=PLAYER.max_speed,
+    jump_velocity=PLAYER.jump_velocity,
+
+    collision_restitution=PHYSICS.collision_restitution,
+    resting_velocity_threshold=PHYSICS.resting_velocity_threshold,
+
+    allow_midair_jump=PLAYER.allow_midair_jump,
+    enable_vertical_intent=PLAYER.enable_vertical_intent,
+)

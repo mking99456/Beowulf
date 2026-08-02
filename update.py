@@ -1,13 +1,14 @@
 # update.py
 import pygame
 import Utilities.physics as physics
-from Config.config import SCREEN, PLAYER, WORLD, PHYSICS
+from Config.config import WORLD
 
 REST_EPS = 1e-3
 MAX_COLLISIONS_PER_FRAME = 4
 TIME_EPS = 1e-9
 PLATFORM_POSITION_TOLERANCE = 2.0
 PLATFORM_CONTACT_EPS = 1e-6
+WALL_CONTACT_EPS = 1e-6
 
 def get_supporting_platform(
     pos: pygame.Vector2,
@@ -183,6 +184,30 @@ def _will_cross_wall(pos: pygame.Vector2, vel: pygame.Vector2, dt: float, x_min:
     x1 = pos.x + vel.x * dt
     return (x1 < x_min) or (x1 > x_max)
 
+def _resolve_resting_wall_contact(
+    pos: pygame.Vector2,
+    vel: pygame.Vector2,
+    x_min: float,
+    x_max: float,
+    *,
+    tolerance: float = 1e-6,
+) -> tuple[pygame.Vector2, pygame.Vector2]:
+    pos = pygame.Vector2(pos)
+    vel = pygame.Vector2(vel)
+
+    if pos.x <= x_min + tolerance:
+        pos.x = x_min
+
+        if vel.x < 0:
+            vel.x = 0.0
+
+    elif pos.x >= x_max - tolerance:
+        pos.x = x_max
+
+        if vel.x > 0:
+            vel.x = 0.0
+
+    return pos, vel
 
 def _toi_wall_linear(pos: pygame.Vector2, vel: pygame.Vector2, t_max: float, x_min: float, x_max: float):
     """
@@ -215,6 +240,7 @@ def _toi_wall_linear(pos: pygame.Vector2, vel: pygame.Vector2, t_max: float, x_m
 def _reflect_vertical_velocity(
     velocity: pygame.Vector2,
     restitution: float,
+    resting_velocity_threshold: float,
 ) -> tuple[pygame.Vector2, bool]:
     """
     Reflect vertical velocity after hitting a horizontal surface.
@@ -227,7 +253,7 @@ def _reflect_vertical_velocity(
 
     reflected_speed = velocity.y * restitution
 
-    if reflected_speed < PHYSICS.resting_velocity_threshold:
+    if reflected_speed < resting_velocity_threshold:
         velocity.y = 0.0
         resting = True
     else:
@@ -236,14 +262,45 @@ def _reflect_vertical_velocity(
 
     return velocity, resting
 
-def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
+def update_player(player, intent, dt, ground_y, world_width, platforms,physics_profile):
     """
     - Intent acts as acceleration (ground vs air).
-    - Drag uses PLAYER.ground_friction on ground, PLAYER.air_friction in air (Vector2 mu).
+    - Drag uses physics_profile.ground_friction on ground, physics_profile.air_friction in air (Vector2 mu).
     - Jump is impulse.
     - Gravity is constant acceleration in y for TOI integration.
     - Collisions: quadratic TOI for ground; linear TOI for walls (x).
     """
+
+    # ------------------------------------
+    # Conversion of physics to pixel units
+    # ------------------------------------
+
+    meters_to_pixels = WORLD.meters_to_pixels
+
+    gravity_px_per_s2 = (
+        physics_profile.gravity
+        * meters_to_pixels
+    )
+
+    jump_velocity_px_per_s = (
+        physics_profile.jump_velocity
+        * meters_to_pixels
+    )
+
+    max_speed_px_per_s = (
+        physics_profile.max_speed
+        * meters_to_pixels
+    )
+
+    move_accel_ground_px_per_s2 = (
+        physics_profile.move_accel_ground
+        * meters_to_pixels
+    )
+
+    move_accel_air_px_per_s2 = (
+        physics_profile.move_accel_air
+        * meters_to_pixels
+    )
 
     # ----------------------------
     # Velocity update (input, drag, jump)
@@ -253,8 +310,6 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
 
     extent_x = float(player.avatar_extent.x)
     extent_y = float(player.avatar_extent.y)
-
-    ground_y = float(screen_h - ground_h)
 
     supporting_platform = get_supporting_platform(
         pos,
@@ -278,42 +333,52 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
         )
     )
 
-    max_speed_px_per_s = PLAYER.max_speed * WORLD.meters_to_pixels
-    move_accel_ground_px_per_s2 = PLAYER.move_accel_ground * WORLD.meters_to_pixels
-    move_accel_air_px_per_s2 = PLAYER.move_accel_air * WORLD.meters_to_pixels
     move_accel_px_per_s2 = move_accel_ground_px_per_s2 if grounded else move_accel_air_px_per_s2
 
     # Player intent as acceleration
-    intent_dir = pygame.Vector2(intent.move_dir.x, intent.move_dir.y if PLAYER.enable_vertical_intent else 0.0)
+    intent_dir = pygame.Vector2(intent.move_dir.x, intent.move_dir.y if physics_profile.enable_vertical_intent else 0.0)
     if intent_dir.length_squared() > 0:
         v = physics.apply_acceleration(v, intent_dir, move_accel_px_per_s2, dt, normalize_direction=True)
 
     # Drag (mu is 1/s per component)
     if grounded:
-        mu = pygame.Vector2(PLAYER.ground_friction, 0.0)
+        mu = pygame.Vector2(physics_profile.ground_friction, 0.0)
     else:
-        mu = pygame.Vector2(PLAYER.air_friction, PLAYER.air_friction)
+        mu = pygame.Vector2(physics_profile.air_friction, physics_profile.air_friction)
     v = physics.apply_linear_friction(v, mu, dt)
 
     # Clamp speeds
     v.x = physics.clamp(v.x, -max_speed_px_per_s, max_speed_px_per_s)
-    if PLAYER.enable_vertical_intent:
+    if physics_profile.enable_vertical_intent:
         v.y = physics.clamp(v.y, -max_speed_px_per_s, max_speed_px_per_s)
 
     # Jump impulse
-    if intent.jump_pressed and (PLAYER.allow_midair_jump or grounded):
-        v = physics.jump(v)
-
+    if intent.jump_pressed and (physics_profile.allow_midair_jump or grounded):
+        v = physics.jump(v, jump_velocity_px_per_s)
 
     # ----------------------------
     # TOI integration with collisions
     # ----------------------------
-    ay = float(physics.GRAVITY_PX_PER_S2)  # px/s^2 :contentReference[oaicite:3]{index=3}
-    accel = pygame.Vector2(0.0, ay)
+    accel = pygame.Vector2(0.0, gravity_px_per_s2)
 
     # Walls define allowed x range for the *left* of the avatar
     x_min = 0.0
-    x_max = float(SCREEN.width) - extent_x
+    x_max = float(world_width) - extent_x
+
+    #Make sure we can't go through walls
+    # Left-wall resting contact
+    if pos.x <= x_min + WALL_CONTACT_EPS:
+        pos.x = x_min
+
+        if v.x < 0:
+            v.x = 0.0
+
+    # Right-wall resting contact
+    elif pos.x >= x_max - WALL_CONTACT_EPS:
+        pos.x = x_max
+
+        if v.x > 0:
+            v.x = 0.0
 
     # ---- Ground constraint pre-pass (fix sinking at rest) ----
     bottom0 = pos.y + extent_y
@@ -342,6 +407,14 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
 
         # The platform's normal force cancels gravity while resting.
         accel.y = 0.0
+
+    #Resolve walls before event loop
+    pos, v = _resolve_resting_wall_contact(
+        pos,
+        v,
+        x_min,
+        x_max,
+    )
 
     # Fast early-out: if no collisions possible this frame, integrate once and return
         # Determine whether the expensive ground/wall TOI solver is needed
@@ -431,14 +504,31 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
         )
 
         if t_event <= TIME_EPS:
-            # Avoid a zero-time collision loop, but still consume the
-            # remaining timestep.
+            if event == "ground":
+                pos.y = ground_y - extent_y
+
+                if vel.y > 0:
+                    vel.y = 0.0
+
+                accel.y = 0.0
+
+            elif event == "platform":
+                pos.y = event_object.rect.top - extent_y
+
+                if vel.y > 0:
+                    vel.y = 0.0
+
+                accel.y = 0.0
+
+            # Once the inward velocity has been removed, integrate the
+            # remaining time. Vertical motion can continue along a wall.
             pos, vel = physics.integrate_const_accel(
                 pos,
                 vel,
                 accel,
                 t_left,
             )
+
             t_left = 0.0
             break
 
@@ -457,7 +547,8 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
 
             vel, resting = _reflect_vertical_velocity(
                 vel,
-                PHYSICS.inelastic_collision_factor,
+                physics_profile.collision_restitution,
+                physics_profile.resting_velocity_threshold
             )
 
             if resting:
@@ -471,11 +562,12 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
             restitution = platform.restitution
 
             if restitution is None:
-                restitution = PHYSICS.inelastic_collision_factor
+                restitution = physics_profile.collision_restitution
 
             vel, resting = _reflect_vertical_velocity(
                 vel,
                 restitution,
+                physics_profile.resting_velocity_threshold
             )
 
             if resting:
@@ -487,14 +579,14 @@ def update_player(player, intent, dt, screen_h, ground_h, platforms=None):
             pos.x = x_min
             vel.x = (
                 -vel.x
-                * PHYSICS.inelastic_collision_factor
+                * physics_profile.collision_restitution
             )
 
         elif event == "right":
             pos.x = x_max
             vel.x = (
                 -vel.x
-                * PHYSICS.inelastic_collision_factor
+                * physics_profile.collision_restitution
             )
 
         if t_left <= TIME_EPS:

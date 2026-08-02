@@ -12,7 +12,7 @@ def main():
     screen = pygame.display.set_mode(
         (SCREEN.width, SCREEN.height)
     )
-    pygame.display.set_caption("Dog Platformer")
+    pygame.display.set_caption("The Adventures of Beowulf")
 
     clock = pygame.time.Clock()
 

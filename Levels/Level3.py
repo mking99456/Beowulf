@@ -2,9 +2,9 @@
 
 import pygame
 
-from Levels.Level import Level, PlayerSpawn, LevelPhysics
+from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
-
+from Config.config import PhysicsOverrides
 
 def build_level() -> Level:
     platforms = pygame.sprite.Group()
@@ -73,18 +73,18 @@ def build_level() -> Level:
             facing_direction=1,
         ),
 
-        physics=LevelPhysics(
+        physics_overrides=PhysicsOverrides(
             gravity=9.8,
             ground_friction=10.0,
             air_friction=1.0,
             move_accel_ground=30.0,
             move_accel_air=8.0,
             max_speed=8.0,
-            jump_velocity=10.0,
+            jump_velocity=5.0,
             collision_restitution=0.0,
         ),
 
-        world_size=pygame.Vector2(1280, 720),
+        #world_size=pygame.Vector2(1280, 720),
 
         platforms=platforms,
         collectibles=collectibles,

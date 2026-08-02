@@ -7,7 +7,7 @@ import pygame
 from Levels.level_loader import load_level
 from input import gather_input
 from update import update_player
-from Config.config import SCREEN, WORLD
+from Config.config import DEFAULT_PHYSICS_PROFILE, SCREEN, WORLD
 import Utilities.background as background
 
 
@@ -45,6 +45,12 @@ class Game:
     def load_level(self, level_id):
         self.level = load_level(level_id)
         self.current_level_id = level_id
+
+        self.physics_profile = (
+            self.level.physics_overrides.resolve(
+                DEFAULT_PHYSICS_PROFILE
+            )
+        )
 
         self._reset_level_state()
         self._apply_player_spawn()
@@ -198,10 +204,13 @@ class Game:
             player=self.player,
             intent=intent,
             dt=dt,
-            screen_h=self.screen.get_height(),
-            ground_h=WORLD.ground_height,
+            ground_y=(
+                self.screen.get_height()
+                - WORLD.ground_height
+            ),
+            world_width=self.level.world_size.x,
             platforms=self.level.platforms,
-            #physics_profile=self.level.physics,
+            physics_profile=self.physics_profile,
         )
 
         if self._handle_hazards():

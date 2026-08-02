@@ -1,8 +1,10 @@
 
 import pygame
 
-from Levels.Level import Level, PlayerSpawn, LevelPhysics
+from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
+from Config.config import PhysicsOverrides
+from Entities import object_factory
 
 
 def build_level() -> Level:
@@ -72,6 +74,8 @@ def build_level() -> Level:
         )
     )
 
+    hazards.add(object_factory.make_hazard(name="Box",position=pygame.Vector2(300,300)))
+
     return Level(
         level_id="Level4",
         display_name="The Moon Park",
@@ -82,18 +86,18 @@ def build_level() -> Level:
             facing_direction=1,
         ),
 
-        physics=LevelPhysics(
+        physics_overrides=PhysicsOverrides(
             gravity=3.0,
             ground_friction=5.0,
             air_friction=0.2,
             move_accel_ground=20.0,
             move_accel_air=15.0,
             max_speed=10.0,
-            jump_velocity=8.0,
+            jump_velocity=5.0,
             collision_restitution=0.4,
         ),
 
-        world_size=pygame.Vector2(1280, 720),
+        #world_size=pygame.Vector2(1280, 720),
 
         platforms=platforms,
         collectibles=collectibles,

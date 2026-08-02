@@ -46,29 +46,13 @@ def apply_acceleration(
 
     return v + d * float(magnitude_px_per_s2) * float(dt)
 
-
-def apply_gravity(velocity: pygame.Vector2, dt: float) -> pygame.Vector2:
-    """
-    Apply gravity to the vertical velocity (down is +y in pygame).
-    Returns a new Vector2 (does not mutate input).
-    """
-    return apply_acceleration(
-        velocity=velocity,
-        direction=pygame.Vector2(0, 1),
-        magnitude_px_per_s2=GRAVITY_PX_PER_S2,
-        dt=dt,
-        normalize_direction=False,
-    )
-
-
-def jump(velocity: pygame.Vector2) -> pygame.Vector2:
-    """
-    Apply jump impulse as an instantaneous upward delta-v.
-    Returns a new Vector2 (does not mutate input).
-    """
-    v = pygame.Vector2(velocity)
-    v.y -= JUMP_VELOCITY_PX_PER_S
-    return v
+def jump(
+    velocity: pygame.Vector2,
+    jump_velocity_px_per_s: float,
+) -> pygame.Vector2:
+    velocity = pygame.Vector2(velocity)
+    velocity.y -= jump_velocity_px_per_s
+    return velocity
 
 
 def apply_linear_friction(velocity: pygame.Vector2, mu: pygame.Vector2, dt: float) -> pygame.Vector2:

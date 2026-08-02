@@ -2,7 +2,7 @@
 
 import pygame
 
-from Levels.Level import Level, PlayerSpawn, LevelPhysics
+from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
 
 
@@ -109,7 +109,7 @@ def build_level() -> Level:
             velocity=pygame.Vector2(0, 0),
             facing_direction=1,
         ),
-        world_size = pygame.Vector2(1000,1200),
+        #world_size = pygame.Vector2(1000,1200),
         platforms=platforms,
         collectibles=collectibles,
         safe_zones=safe_zones,
