@@ -23,12 +23,10 @@ class Game:
     def __init__(
         self,
         screen,
-        clock,
         player,
         starting_level_id,
     ):
         self.screen = screen
-        self.clock = clock
         self.player = player
         self.camera = Camera(self.screen.get_size())
 
@@ -195,8 +193,6 @@ class Game:
             )
 
     def render(self):
-        self.screen.fill("black")
-        
         #Update below to be level-dependent
         background.create_full_background(self.screen, is_day=True)
 

@@ -1,16 +1,8 @@
 import pygame
 import math
-from Config.config import WORLD, PLAYER, PHYSICS
 
 ## Define constants
 ## Assume all units are in pixels, seconds, and kilograms
-
-GRAVITY_M_PER_S2 = PHYSICS.gravity  # Acceleration due to gravity (m/s^2)
-GRAVITY_PX_PER_S2 = GRAVITY_M_PER_S2 * WORLD.meters_to_pixels  # Gravity in pixels/s^2
-
-JUMP_VELOCITY_M_PER_S = PLAYER.jump_velocity  # Initial jump velocity (m/s)
-JUMP_VELOCITY_PX_PER_S = JUMP_VELOCITY_M_PER_S * WORLD.meters_to_pixels  # Jump velocity in pixels/s
-
 
 def apply_acceleration(
     velocity: pygame.Vector2,

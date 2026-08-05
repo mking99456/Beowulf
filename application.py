@@ -30,7 +30,6 @@ class Application:
 
         self.game = Game(
             screen=self.screen,
-            clock=self.clock,
             player=player,
             starting_level_id="Level1",
         )
