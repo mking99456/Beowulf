@@ -1,4 +1,5 @@
 # config.py
+import logging
 from dataclasses import dataclass, fields, replace
 
 @dataclass(frozen=True)
@@ -138,3 +139,7 @@ DEFAULT_PHYSICS_PROFILE = PhysicsProfile(
     allow_midair_jump=PLAYER.allow_midair_jump,
     enable_vertical_intent=PLAYER.enable_vertical_intent,
 )
+
+@dataclass(frozen=True)
+class DebugConfig:
+    log_level: int = logging.INFO

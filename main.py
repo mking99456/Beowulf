@@ -1,9 +1,12 @@
 # main.py
 
 import pygame
-
+import logging
 from application import Application
 from Config.config import SCREEN
+from Utilities.logging_config import configure_logging
+
+logger = logging.getLogger(__name__)
 
 
 def main():
@@ -21,9 +24,18 @@ def main():
         clock=clock,
     )
 
+    logger.info("Pygame version: %s", pygame.version.ver)
+    configure_logging(
+        log_level=logging.DEBUG,
+    )
+
     try:
+        logger.info("Starting Beowulf")
         application.run()
+    except Exception:
+        logger.exception("Unhandled exception")
     finally:
+        logger.info("Closing The Adventures of Beowulf")
         pygame.quit()
 
 

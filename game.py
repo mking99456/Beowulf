@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 import pygame
+import logging
 
 from Levels.level_loader import load_level
 from input import gather_input
@@ -11,6 +12,9 @@ from Config.config import DEFAULT_PHYSICS_PROFILE, SCREEN, WORLD
 import Utilities.background as background
 from enum import Enum, auto
 from Utilities.camera import Camera
+from Entities.Dog import LocomotionState, ActionState
+
+logger = logging.getLogger(__name__)
 
 class GameEvent(Enum):
     NONE = auto()
@@ -58,6 +62,8 @@ class Game:
 
         self.camera.snap_to(self.player,self.level.world_size)
 
+        logger.info("Loading level %s %s",self.level.level_id,self.level.display_name)
+
     def _reset_level_state(self):
         self.carried_item = None
         self.delivered_items = 0
@@ -68,11 +74,11 @@ class Game:
         self.player.set_position(spawn.position)
         self.player.set_velocity(spawn.velocity)
 
-        # Useful once the player supports directional animation.
-        self.player.facing_direction = spawn.facing_direction
+        self.player.reset_visual_state(spawn.facing_direction)
 
     def restart_level(self):
         # build_level() returns fresh groups and fresh objects.
+        logger.info("Restarting level %s %s",self.level.level_id,self.level.display_name)
         self.load_level(self.current_level_id)
     
     def advance_level(self):
@@ -86,6 +92,7 @@ class Game:
                 "Cannot advance: current level has no next level."
             )
 
+        logger.info("Completing level %s %s",self.level.level_id,self.level.display_name)
         self.load_level(next_level_id)
     
     def _handle_hazards(self):
@@ -154,7 +161,7 @@ class Game:
         self.carried_item = None
         self.delivered_items += 1
 
-        print(
+        logger.info(
             f"Delivered {delivered_item.name} to {safe_zone.name}. "
             f"Deliveries: {self.delivered_items}/"
             f"{self.level.required_deliveries}"
@@ -237,6 +244,9 @@ class Game:
             physics_profile=self.physics_profile,
         )
 
+        self.player.update_state_from_motion(intent)
+        self.player.update_animation(dt)
+
         if self._handle_hazards():
             self.restart_level()
             self.camera.snap_to(self.player, self.level.world_size)
@@ -246,6 +256,7 @@ class Game:
         self._handle_safe_zones()
 
         if (self.delivered_items >= self.level.required_deliveries):
+            logger.info("Completed level %s",self.current_level_id)
             if self.level.next_level_id is None:
                 return GameEvent.GAME_COMPLETE
             

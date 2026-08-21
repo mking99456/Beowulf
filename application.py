@@ -1,6 +1,10 @@
 # application.py
 
 import pygame
+import logging
+
+logger = logging.getLogger(__name__)
+
 from Config.config import SCREEN
 from enum import Enum, auto
 
@@ -25,6 +29,18 @@ class Application:
         self.state = ApplicationState.MENU
         self.game = None
 
+    def set_state(self, new_state: ApplicationState):
+        if new_state is self.state:
+            return
+
+        logger.info(
+            "Application state: %s -> %s",
+            self.state.name,
+            new_state.name,
+        )
+
+        self.state = new_state
+
     def start_new_game(self):
         player = create_player()
 
@@ -34,7 +50,7 @@ class Application:
             starting_level_id="Level1",
         )
 
-        self.state = ApplicationState.PLAYING
+        self.set_state(ApplicationState.PLAYING)
 
     def run(self):
         while self.state is not ApplicationState.EXITING:
@@ -43,7 +59,7 @@ class Application:
 
             if any(event.type == pygame.QUIT
                    for event in events):
-                self.state = ApplicationState.EXITING
+                self.set_state(ApplicationState.EXITING)
                 continue
 
             if self.state is ApplicationState.MENU:
@@ -71,7 +87,7 @@ class Application:
                 return
 
             if event.key == pygame.K_ESCAPE:
-                self.state = ApplicationState.EXITING
+                self.set_state(ApplicationState.EXITING)
                 return
 
         self._draw_centered_screen(
@@ -86,13 +102,13 @@ class Application:
         result = self.game.update(dt, events)
 
         if result is GameEvent.PAUSE_REQUESTED:
-            self.state = ApplicationState.PAUSED
+            self.set_state(ApplicationState.PAUSED)
 
         elif result is GameEvent.LEVEL_COMPLETE:
-            self.state = ApplicationState.LEVEL_COMPLETE
+            self.set_state(ApplicationState.LEVEL_COMPLETE)
 
         elif result is GameEvent.GAME_COMPLETE:
-            self.state = ApplicationState.GAME_COMPLETE
+            self.set_state(ApplicationState.GAME_COMPLETE)
 
         self.game.render()
 
@@ -102,12 +118,12 @@ class Application:
                 continue
 
             if event.key == pygame.K_ESCAPE:
-                self.state = ApplicationState.PLAYING
+                self.set_state(ApplicationState.PLAYING)
                 return
 
             if event.key == pygame.K_m:
                 self.game = None
-                self.state = ApplicationState.MENU
+                self.set_state(ApplicationState.MENU)
                 return
 
         self._draw_centered_screen(
@@ -125,7 +141,7 @@ class Application:
                 and event.key == pygame.K_RETURN
             ):
                 self.game.advance_level()
-                self.state = ApplicationState.PLAYING
+                self.set_state(ApplicationState.PLAYING)
                 return
 
         self._draw_centered_screen(
@@ -140,11 +156,11 @@ class Application:
 
             if event.key == pygame.K_RETURN:
                 self.game = None
-                self.state = ApplicationState.MENU
+                self.set_state(ApplicationState.MENU)
                 return
 
             if event.key == pygame.K_ESCAPE:
-                self.state = ApplicationState.EXITING
+                self.set_state(ApplicationState.EXITING)
                 return
 
         self._draw_centered_screen(
