@@ -87,7 +87,7 @@ def build_level() -> Level:
         ),
 
         physics_overrides=PhysicsOverrides(
-            gravity=3.0,
+            gravity=6.0,
             ground_friction=5.0,
             air_friction=0.2,
             move_accel_ground=20.0,

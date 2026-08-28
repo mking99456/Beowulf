@@ -563,3 +563,1085 @@ TypeError: Dog.__init__() got an unexpected keyword argument 'kind'
 2026-08-21 14:10:10 | INFO     | application | Application state: PAUSED -> MENU
 2026-08-21 14:10:10 | INFO     | application | Application state: MENU -> EXITING
 2026-08-21 14:10:10 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-22 08:47:28 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-22 08:47:28 | INFO     | __main__ | Starting Beowulf
+2026-08-22 08:47:29 | ERROR    | __main__ | Unhandled exception
+Traceback (most recent call last):
+  File "/home/matt/Documents/Coding/Beowulf/main.py", line 34, in main
+    application.run()
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 66, in run
+    self._update_menu(events)
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 86, in _update_menu
+    self.start_new_game()
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 45, in start_new_game
+    player = create_player()
+             ^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Entities/player_factory.py", line 26, in create_player
+    animations=load_dog_animations(),
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Config/dog_animations.py", line 28, in load_dog_animations
+    walk_frames = load_horizontal_spritesheet(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Utilities/animation.py", line 30, in load_horizontal_spritesheet
+    raise ValueError(
+ValueError: Spritesheet width 240 is not divisible by frame width 64.
+2026-08-22 08:47:29 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-22 08:48:09 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-22 08:48:09 | INFO     | __main__ | Starting Beowulf
+2026-08-22 08:48:10 | ERROR    | __main__ | Unhandled exception
+Traceback (most recent call last):
+  File "/home/matt/Documents/Coding/Beowulf/main.py", line 34, in main
+    application.run()
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 66, in run
+    self._update_menu(events)
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 86, in _update_menu
+    self.start_new_game()
+  File "/home/matt/Documents/Coding/Beowulf/application.py", line 45, in start_new_game
+    player = create_player()
+             ^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Entities/player_factory.py", line 26, in create_player
+    animations=load_dog_animations(),
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Config/dog_animations.py", line 28, in load_dog_animations
+    walk_frames = load_horizontal_spritesheet(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/matt/Documents/Coding/Beowulf/Utilities/animation.py", line 22, in load_horizontal_spritesheet
+    raise ValueError(
+ValueError: Spritesheet /home/matt/Documents/Coding/Beowulf/Image/Beowulf/walk2.png is only 64px high, but frame height is 80px.
+2026-08-22 08:48:10 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-22 08:48:30 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-22 08:48:30 | INFO     | __main__ | Starting Beowulf
+2026-08-22 08:48:31 | INFO     | game | Loading level Level1 The Backyard
+2026-08-22 08:48:31 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-22 08:48:37 | INFO     | game | Restarting level Level1 The Backyard
+2026-08-22 08:48:37 | INFO     | game | Loading level Level1 The Backyard
+2026-08-22 08:49:29 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-22 08:49:29 | INFO     | game | Completed level Level1
+2026-08-22 08:49:29 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-22 08:50:23 | INFO     | game | Completing level Level1 The Backyard
+2026-08-22 08:50:23 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-22 08:50:23 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-22 08:50:42 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-22 08:50:42 | INFO     | game | Completed level Level2
+2026-08-22 08:50:42 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-22 08:50:43 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-22 08:50:43 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-22 08:50:43 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-22 08:51:09 | INFO     | application | Application state: PLAYING -> PAUSED
+2026-08-22 08:51:10 | INFO     | application | Application state: PAUSED -> MENU
+2026-08-22 08:51:32 | INFO     | application | Application state: MENU -> EXITING
+2026-08-22 08:51:32 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-23 19:33:30 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-23 19:33:30 | INFO     | __main__ | Starting Beowulf
+2026-08-23 19:33:30 | INFO     | game | Loading level Level1 The Backyard
+2026-08-23 19:33:30 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-23 19:34:30 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:34:30 | INFO     | game | Completed level Level1
+2026-08-23 19:34:30 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:34:31 | INFO     | game | Completing level Level1 The Backyard
+2026-08-23 19:34:31 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 19:34:31 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:34:32 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-23 19:34:32 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 19:34:53 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:34:53 | INFO     | game | Completed level Level2
+2026-08-23 19:34:53 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:34:54 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-23 19:34:54 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-23 19:34:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:34:59 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:34:59 | INFO     | game | Completed level Level3
+2026-08-23 19:34:59 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:35:00 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-23 19:35:00 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:35:00 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:35:03 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 19:35:15 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-23 19:35:15 | INFO     | game | Completed level Level4
+2026-08-23 19:35:15 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:35:15 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-23 19:35:15 | INFO     | game | Loading level Level5 Big world!
+2026-08-23 19:35:15 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:35:25 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-23 19:35:28 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-23 19:35:28 | INFO     | game | Completed level Level5
+2026-08-23 19:35:28 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-23 19:35:30 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-23 19:35:30 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-23 19:41:10 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-23 19:41:10 | INFO     | __main__ | Starting Beowulf
+2026-08-23 19:41:11 | INFO     | game | Loading level Level1 The Backyard
+2026-08-23 19:41:11 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-23 19:41:35 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:41:35 | INFO     | game | Completed level Level1
+2026-08-23 19:41:35 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:41:35 | INFO     | game | Completing level Level1 The Backyard
+2026-08-23 19:41:35 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 19:41:35 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:41:42 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:41:42 | INFO     | game | Completed level Level2
+2026-08-23 19:41:42 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:41:42 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-23 19:41:42 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-23 19:41:42 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:41:45 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:41:45 | INFO     | game | Completed level Level3
+2026-08-23 19:41:45 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:41:45 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-23 19:41:45 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:41:45 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:42:09 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 19:42:15 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-23 19:42:15 | INFO     | game | Completed level Level4
+2026-08-23 19:42:15 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:42:16 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-23 19:42:16 | INFO     | game | Loading level Level5 Big world!
+2026-08-23 19:42:16 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:42:39 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-23 19:42:42 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-23 19:42:42 | INFO     | game | Completed level Level5
+2026-08-23 19:42:42 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-23 19:42:44 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-23 19:42:45 | INFO     | application | Application state: MENU -> EXITING
+2026-08-23 19:42:45 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-23 19:48:06 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-23 19:48:06 | INFO     | __main__ | Starting Beowulf
+2026-08-23 19:48:09 | INFO     | game | Loading level Level1 The Backyard
+2026-08-23 19:48:09 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-23 19:48:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:48:36 | INFO     | game | Completed level Level1
+2026-08-23 19:48:36 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:48:37 | INFO     | game | Completing level Level1 The Backyard
+2026-08-23 19:48:37 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 19:48:37 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:48:44 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:48:44 | INFO     | game | Completed level Level2
+2026-08-23 19:48:44 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:48:45 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-23 19:48:45 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-23 19:48:45 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:49:52 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:49:52 | INFO     | game | Completed level Level3
+2026-08-23 19:49:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:49:52 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-23 19:49:52 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:49:52 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:49:54 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-23 19:49:54 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:50:02 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-23 19:50:02 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:50:11 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 19:50:18 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-23 19:50:18 | INFO     | game | Completed level Level4
+2026-08-23 19:50:18 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:50:19 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-23 19:50:19 | INFO     | game | Loading level Level5 Big world!
+2026-08-23 19:50:19 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:50:29 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-23 19:50:33 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-23 19:50:33 | INFO     | game | Completed level Level5
+2026-08-23 19:50:33 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-23 19:50:34 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-23 19:50:34 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-23 19:52:25 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-23 19:52:25 | INFO     | __main__ | Starting Beowulf
+2026-08-23 19:52:26 | INFO     | game | Loading level Level1 The Backyard
+2026-08-23 19:52:26 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-23 19:52:32 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:52:32 | INFO     | game | Completed level Level1
+2026-08-23 19:52:32 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:52:32 | INFO     | game | Completing level Level1 The Backyard
+2026-08-23 19:52:32 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 19:52:32 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:52:35 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:52:35 | INFO     | game | Completed level Level2
+2026-08-23 19:52:35 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:52:36 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-23 19:52:36 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-23 19:52:36 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:52:40 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 19:52:40 | INFO     | game | Completed level Level3
+2026-08-23 19:52:40 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:52:40 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-23 19:52:40 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 19:52:40 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:52:48 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 19:52:53 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-23 19:52:53 | INFO     | game | Completed level Level4
+2026-08-23 19:52:53 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 19:52:54 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-23 19:52:54 | INFO     | game | Loading level Level5 Big world!
+2026-08-23 19:52:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 19:53:04 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-23 19:53:08 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-23 19:53:08 | INFO     | game | Completed level Level5
+2026-08-23 19:53:08 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-23 19:53:09 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-23 19:53:10 | INFO     | application | Application state: MENU -> EXITING
+2026-08-23 19:53:10 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-23 20:02:43 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-23 20:02:43 | INFO     | __main__ | Starting Beowulf
+2026-08-23 20:02:43 | INFO     | game | Loading level Level1 The Backyard
+2026-08-23 20:02:43 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-23 20:02:57 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 20:02:57 | INFO     | game | Completed level Level1
+2026-08-23 20:02:57 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 20:02:57 | INFO     | game | Completing level Level1 The Backyard
+2026-08-23 20:02:57 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 20:02:57 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 20:03:00 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-23 20:03:00 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 20:03:02 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-23 20:03:02 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 20:03:03 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-23 20:03:03 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 20:03:04 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-23 20:03:04 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-23 20:03:11 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 20:03:11 | INFO     | game | Completed level Level2
+2026-08-23 20:03:11 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 20:03:12 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-23 20:03:12 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-23 20:03:12 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 20:03:19 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-23 20:03:19 | INFO     | game | Completed level Level3
+2026-08-23 20:03:19 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 20:03:22 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-23 20:03:22 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 20:03:22 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 20:03:31 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 20:03:35 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-23 20:03:35 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-23 20:03:44 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-23 20:03:52 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-23 20:03:52 | INFO     | game | Completed level Level4
+2026-08-23 20:03:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-23 20:03:57 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-23 20:03:57 | INFO     | game | Loading level Level5 Big world!
+2026-08-23 20:03:57 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-23 20:04:17 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-23 20:04:20 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-23 20:04:20 | INFO     | game | Completed level Level5
+2026-08-23 20:04:20 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-23 20:04:24 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-23 20:04:39 | INFO     | application | Application state: MENU -> EXITING
+2026-08-23 20:04:39 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-24 16:09:27 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-24 16:09:27 | INFO     | __main__ | Starting Beowulf
+2026-08-24 16:10:44 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:10:44 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:11:03 | INFO     | game | Restarting level Level1 The Backyard
+2026-08-24 16:11:03 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:11:05 | INFO     | game | Restarting level Level1 The Backyard
+2026-08-24 16:11:05 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:13:04 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:13:04 | INFO     | game | Completed level Level1
+2026-08-24 16:13:04 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:13:05 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:13:05 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:13:05 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:13:12 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:13:12 | INFO     | game | Completed level Level2
+2026-08-24 16:13:12 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:13:12 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:13:12 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:13:12 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:13:21 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:13:21 | INFO     | game | Completed level Level3
+2026-08-24 16:13:21 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:13:21 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:13:21 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:13:21 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:13:28 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:13:28 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:13:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:13:49 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:13:49 | INFO     | game | Completed level Level4
+2026-08-24 16:13:49 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:13:50 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:13:50 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:13:50 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:14:02 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:14:09 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:14:09 | INFO     | game | Completed level Level5
+2026-08-24 16:14:09 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:14:11 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-24 16:14:11 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-24 16:25:59 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-24 16:25:59 | INFO     | __main__ | Starting Beowulf
+2026-08-24 16:26:00 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:26:00 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:26:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:05 | INFO     | game | Completed level Level1
+2026-08-24 16:26:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:06 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:26:06 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:26:06 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:07 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-24 16:26:07 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:26:11 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:11 | INFO     | game | Completed level Level2
+2026-08-24 16:26:11 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:11 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:26:11 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:26:11 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:18 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:18 | INFO     | game | Completed level Level3
+2026-08-24 16:26:18 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:18 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:26:18 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:26:18 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:20 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:26:20 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:26:24 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:26:30 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:26:30 | INFO     | game | Completed level Level4
+2026-08-24 16:26:30 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:31 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:26:31 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:26:31 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:44 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:26:49 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:26:49 | INFO     | game | Completed level Level5
+2026-08-24 16:26:49 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:26:50 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:26:50 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:26:50 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:26:52 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:52 | INFO     | game | Completed level Level1
+2026-08-24 16:26:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:52 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:26:52 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:26:52 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:54 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:54 | INFO     | game | Completed level Level2
+2026-08-24 16:26:54 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:54 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:26:54 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:26:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:26:56 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:26:56 | INFO     | game | Completed level Level3
+2026-08-24 16:26:56 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:26:56 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:26:56 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:26:56 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:27:00 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:27:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:27:05 | INFO     | game | Completed level Level4
+2026-08-24 16:27:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:27:06 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:27:06 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:27:06 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:27:12 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:27:16 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:27:16 | INFO     | game | Completed level Level5
+2026-08-24 16:27:16 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:27:17 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:27:46 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:27:46 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:27:49 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:27:49 | INFO     | game | Completed level Level1
+2026-08-24 16:27:49 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:27:50 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:27:50 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:27:50 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:27:55 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:27:55 | INFO     | game | Completed level Level2
+2026-08-24 16:27:55 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:27:56 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:27:56 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:27:56 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:28:00 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:28:00 | INFO     | game | Completed level Level3
+2026-08-24 16:28:00 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:28:01 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:28:01 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:28:01 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:28:04 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:28:09 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:28:09 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:28:12 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:28:16 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:28:16 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:28:19 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:28:24 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:28:24 | INFO     | game | Completed level Level4
+2026-08-24 16:28:24 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:28:25 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:28:25 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:28:25 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:28:31 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:28:33 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:28:33 | INFO     | game | Completed level Level5
+2026-08-24 16:28:33 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:28:35 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:28:35 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:28:35 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:28:46 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:28:46 | INFO     | game | Completed level Level1
+2026-08-24 16:28:46 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:28:47 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:28:47 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:28:47 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:28:49 | INFO     | application | Application state: PLAYING -> PAUSED
+2026-08-24 16:31:24 | INFO     | application | Application state: PAUSED -> PLAYING
+2026-08-24 16:31:26 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:31:26 | INFO     | game | Completed level Level2
+2026-08-24 16:31:26 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:26 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:31:26 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:31:26 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:29 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:31:29 | INFO     | game | Completed level Level3
+2026-08-24 16:31:29 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:29 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:31:29 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:31:29 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:33 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:31:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:31:36 | INFO     | game | Completed level Level4
+2026-08-24 16:31:36 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:37 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:31:37 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:31:37 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:42 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:31:45 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:31:45 | INFO     | game | Completed level Level5
+2026-08-24 16:31:45 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:31:46 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:31:47 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:31:47 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:31:48 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:31:48 | INFO     | game | Completed level Level1
+2026-08-24 16:31:48 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:49 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:31:49 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:31:49 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:50 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:31:50 | INFO     | game | Completed level Level2
+2026-08-24 16:31:50 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:51 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:31:51 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:31:51 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:54 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:31:54 | INFO     | game | Completed level Level3
+2026-08-24 16:31:54 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:31:54 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:31:54 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:31:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:31:56 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:31:56 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:31:58 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:31:58 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:00 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:32:00 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:04 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:32:10 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:32:10 | INFO     | game | Completed level Level4
+2026-08-24 16:32:10 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:32:10 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:32:10 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:32:10 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:32:16 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:32:20 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:32:20 | INFO     | game | Completed level Level5
+2026-08-24 16:32:20 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:32:20 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:32:21 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:32:21 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:32:23 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:32:23 | INFO     | game | Completed level Level1
+2026-08-24 16:32:23 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:32:23 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:32:23 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:32:23 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:32:25 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:32:25 | INFO     | game | Completed level Level2
+2026-08-24 16:32:25 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:32:25 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:32:25 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:32:25 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:32:28 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:32:28 | INFO     | game | Completed level Level3
+2026-08-24 16:32:28 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:32:28 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:32:28 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:28 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:32:30 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:32:30 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:34 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:32:38 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:32:38 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:41 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:32:43 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:32:43 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:45 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:32:45 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:32:48 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:32:53 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:32:53 | INFO     | game | Completed level Level4
+2026-08-24 16:32:53 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:32:53 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:32:53 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:32:53 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:32:58 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:33:02 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:33:02 | INFO     | game | Completed level Level5
+2026-08-24 16:33:02 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:33:02 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:33:03 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:33:03 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:33:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:05 | INFO     | game | Completed level Level1
+2026-08-24 16:33:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:05 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:33:05 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:33:05 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:07 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:07 | INFO     | game | Completed level Level2
+2026-08-24 16:33:07 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:07 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:33:07 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:33:07 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:13 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:13 | INFO     | game | Completed level Level3
+2026-08-24 16:33:13 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:14 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:33:14 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:33:14 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:18 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:33:21 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:33:21 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:33:25 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:33:32 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:33:32 | INFO     | game | Completed level Level4
+2026-08-24 16:33:32 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:34 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:33:34 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:33:34 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:48 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:33:51 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:33:51 | INFO     | game | Completed level Level5
+2026-08-24 16:33:51 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:33:52 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:33:52 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:33:52 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:33:54 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:54 | INFO     | game | Completed level Level1
+2026-08-24 16:33:54 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:55 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:33:55 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:33:55 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:56 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:56 | INFO     | game | Completed level Level2
+2026-08-24 16:33:56 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:57 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:33:57 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:33:57 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:33:59 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:33:59 | INFO     | game | Completed level Level3
+2026-08-24 16:33:59 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:33:59 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:33:59 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:33:59 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:02 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:34:04 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:34:04 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:34:07 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:34:12 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:34:12 | INFO     | game | Completed level Level4
+2026-08-24 16:34:12 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:13 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:34:13 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:34:13 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:19 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:34:22 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:34:22 | INFO     | game | Completed level Level5
+2026-08-24 16:34:22 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:34:22 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:34:23 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:34:23 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:34:30 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:34:30 | INFO     | game | Completed level Level1
+2026-08-24 16:34:30 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:30 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:34:30 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:34:30 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:32 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:34:32 | INFO     | game | Completed level Level2
+2026-08-24 16:34:32 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:33 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:34:33 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:34:33 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:34:36 | INFO     | game | Completed level Level3
+2026-08-24 16:34:36 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:37 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:34:37 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:34:37 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:40 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:34:44 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:34:44 | INFO     | game | Completed level Level4
+2026-08-24 16:34:44 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:45 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:34:45 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:34:45 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:51 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:34:53 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:34:53 | INFO     | game | Completed level Level5
+2026-08-24 16:34:53 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:34:54 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:34:54 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:34:54 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:34:56 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:34:56 | INFO     | game | Completed level Level1
+2026-08-24 16:34:56 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:56 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:34:56 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:34:56 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:34:59 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:34:59 | INFO     | game | Completed level Level2
+2026-08-24 16:34:59 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:34:59 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:34:59 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:34:59 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:02 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:35:02 | INFO     | game | Completed level Level3
+2026-08-24 16:35:02 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:02 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:35:02 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:35:02 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:35:10 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:35:10 | INFO     | game | Completed level Level4
+2026-08-24 16:35:10 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:11 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:35:11 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:35:11 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:20 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:35:28 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:35:28 | INFO     | game | Completed level Level5
+2026-08-24 16:35:28 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:35:34 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:35:35 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:35:35 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:35:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:35:36 | INFO     | game | Completed level Level1
+2026-08-24 16:35:36 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:37 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:35:37 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:35:37 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:40 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:35:40 | INFO     | game | Completed level Level2
+2026-08-24 16:35:40 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:41 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:35:41 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:35:41 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:43 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:35:43 | INFO     | game | Completed level Level3
+2026-08-24 16:35:43 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:43 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:35:43 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:35:43 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:35:46 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:35:51 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:35:51 | INFO     | game | Completed level Level4
+2026-08-24 16:35:51 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:35:52 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:35:52 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:35:52 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:36:41 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:36:52 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:36:52 | INFO     | game | Completed level Level5
+2026-08-24 16:36:52 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:36:52 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:36:53 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:36:53 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:36:55 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:36:55 | INFO     | game | Completed level Level1
+2026-08-24 16:36:55 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:36:56 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:36:56 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:36:56 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:37:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:37:05 | INFO     | game | Completed level Level2
+2026-08-24 16:37:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:37:05 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:37:05 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:37:05 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:37:08 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:37:08 | INFO     | game | Completed level Level3
+2026-08-24 16:37:08 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:37:08 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:37:08 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:37:08 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:37:11 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:37:16 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:37:16 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:37:19 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:37:23 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:37:23 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:37:25 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:37:25 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:37:29 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:37:33 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:37:33 | INFO     | game | Completed level Level4
+2026-08-24 16:37:33 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:37:34 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:37:34 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:37:34 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:37:39 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:37:42 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:37:42 | INFO     | game | Completed level Level5
+2026-08-24 16:37:42 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:37:43 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-24 16:37:43 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-24 16:40:20 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-24 16:40:20 | INFO     | __main__ | Starting Beowulf
+2026-08-24 16:40:21 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:40:21 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:40:24 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:40:24 | INFO     | game | Completed level Level1
+2026-08-24 16:40:24 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:40:25 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:40:25 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:40:25 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:40:27 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:40:27 | INFO     | game | Completed level Level2
+2026-08-24 16:40:27 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:40:29 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:40:29 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:40:29 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:40:32 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:40:32 | INFO     | game | Completed level Level3
+2026-08-24 16:40:32 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:40:33 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:40:33 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:40:33 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:40:35 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:40:37 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:40:37 | INFO     | game | Completed level Level4
+2026-08-24 16:40:37 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:40:38 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:40:38 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:40:38 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:40:44 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:40:52 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:40:52 | INFO     | game | Completed level Level5
+2026-08-24 16:40:52 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:41:41 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:41:42 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:41:42 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:41:46 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:41:46 | INFO     | game | Completed level Level1
+2026-08-24 16:41:46 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:41:47 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:41:47 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:41:47 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:41:55 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:41:55 | INFO     | game | Completed level Level2
+2026-08-24 16:41:55 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:41:55 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:41:55 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:41:55 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:41:58 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:41:58 | INFO     | game | Completed level Level3
+2026-08-24 16:41:58 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:41:59 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:41:59 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:41:59 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:42:01 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 16:42:01 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:42:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:42:09 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 16:42:09 | INFO     | game | Completed level Level4
+2026-08-24 16:42:09 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:42:34 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 16:42:34 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 16:42:34 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:42:53 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 16:43:09 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 16:43:09 | INFO     | game | Completed level Level5
+2026-08-24 16:43:09 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 16:43:41 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-24 16:43:41 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 16:43:41 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 16:43:44 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:43:44 | INFO     | game | Completed level Level1
+2026-08-24 16:43:44 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:43:45 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 16:43:45 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 16:43:45 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:43:47 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:43:47 | INFO     | game | Completed level Level2
+2026-08-24 16:43:47 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:43:47 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 16:43:47 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 16:43:47 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:43:52 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 16:43:52 | INFO     | game | Completed level Level3
+2026-08-24 16:43:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 16:43:52 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 16:43:52 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 16:43:52 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 16:43:55 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 16:44:08 | INFO     | application | Application state: PLAYING -> PAUSED
+2026-08-24 16:44:08 | INFO     | application | Application state: PAUSED -> PLAYING
+2026-08-24 16:44:09 | INFO     | application | Application state: PLAYING -> PAUSED
+2026-08-24 16:44:09 | INFO     | application | Application state: PAUSED -> MENU
+2026-08-24 16:44:10 | INFO     | application | Application state: MENU -> EXITING
+2026-08-24 16:44:10 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-24 17:33:20 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-24 17:33:20 | INFO     | __main__ | Starting Beowulf
+2026-08-24 17:33:25 | INFO     | game | Loading level Level1 The Backyard
+2026-08-24 17:33:25 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-24 17:33:27 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 17:33:27 | INFO     | game | Completed level Level1
+2026-08-24 17:33:27 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 17:33:27 | INFO     | game | Completing level Level1 The Backyard
+2026-08-24 17:33:27 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-24 17:33:27 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 17:33:34 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 17:33:34 | INFO     | game | Completed level Level2
+2026-08-24 17:33:34 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 17:33:35 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-24 17:33:35 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-24 17:33:35 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 17:33:38 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-24 17:33:38 | INFO     | game | Completed level Level3
+2026-08-24 17:33:38 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 17:33:38 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-24 17:33:38 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 17:33:38 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 17:33:42 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 17:33:46 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-24 17:33:46 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-24 17:33:49 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-24 17:33:53 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-24 17:33:53 | INFO     | game | Completed level Level4
+2026-08-24 17:33:53 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-24 17:33:54 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-24 17:33:54 | INFO     | game | Loading level Level5 Big world!
+2026-08-24 17:33:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-24 17:33:59 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-24 17:34:02 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-24 17:34:02 | INFO     | game | Completed level Level5
+2026-08-24 17:34:02 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-24 17:34:03 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-24 17:34:03 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-27 20:41:34 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-27 20:41:34 | INFO     | __main__ | Starting Beowulf
+2026-08-27 20:41:47 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:41:47 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:41:57 | INFO     | game | Restarting level Level1 The Backyard
+2026-08-27 20:41:57 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:41:59 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:41:59 | INFO     | game | Completed level Level1
+2026-08-27 20:41:59 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:42:01 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:42:01 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:42:01 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:42:03 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:42:03 | INFO     | game | Completed level Level2
+2026-08-27 20:42:03 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:42:07 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:42:07 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:42:07 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:42:09 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:42:09 | INFO     | game | Completed level Level3
+2026-08-27 20:42:09 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:42:11 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:42:11 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:42:11 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:42:13 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:42:13 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:42:15 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:42:15 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:42:17 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:42:17 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:42:23 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:42:23 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:42:28 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:42:38 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:42:38 | INFO     | game | Completed level Level4
+2026-08-27 20:42:38 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:42:39 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:42:39 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:42:39 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:42:55 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-27 20:42:59 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-27 20:42:59 | INFO     | game | Completed level Level5
+2026-08-27 20:42:59 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-27 20:43:01 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-27 20:43:10 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:43:10 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:43:27 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:43:27 | INFO     | game | Completed level Level1
+2026-08-27 20:43:27 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:43:27 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:43:27 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:43:27 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:43:29 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:43:29 | INFO     | game | Completed level Level2
+2026-08-27 20:43:29 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:43:29 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:43:29 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:43:29 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:43:42 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:43:42 | INFO     | game | Completed level Level3
+2026-08-27 20:43:42 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:43:44 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:43:44 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:43:44 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:43:46 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:43:46 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:43:55 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:43:55 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:43:57 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:43:57 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:44:02 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:44:08 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:44:08 | INFO     | game | Completed level Level4
+2026-08-27 20:44:08 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:44:10 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:44:10 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:44:10 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:44:21 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-27 20:44:33 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-27 20:44:33 | INFO     | game | Completed level Level5
+2026-08-27 20:44:33 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-27 20:44:58 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-27 20:45:11 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:45:11 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:45:13 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:45:13 | INFO     | game | Completed level Level1
+2026-08-27 20:45:13 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:45:13 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:45:13 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:45:13 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:45:15 | INFO     | game | Restarting level Level2 The Backyard 2
+2026-08-27 20:45:15 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:45:17 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:45:17 | INFO     | game | Completed level Level2
+2026-08-27 20:45:17 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:45:18 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:45:18 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:45:18 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:45:33 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:45:33 | INFO     | game | Completed level Level3
+2026-08-27 20:45:33 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:45:33 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:45:33 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:45:33 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:45:36 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:45:44 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:45:44 | INFO     | game | Completed level Level4
+2026-08-27 20:45:44 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:45:44 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:45:44 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:45:44 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:48:14 | INFO     | application | Application state: PLAYING -> EXITING
+2026-08-27 20:48:14 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-08-27 20:48:18 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-08-27 20:48:18 | INFO     | __main__ | Starting Beowulf
+2026-08-27 20:48:18 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:48:18 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:48:20 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:48:20 | INFO     | game | Completed level Level1
+2026-08-27 20:48:20 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:48:20 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:48:20 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:48:20 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:48:22 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:48:22 | INFO     | game | Completed level Level2
+2026-08-27 20:48:22 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:48:22 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:48:22 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:48:22 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:48:24 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:48:24 | INFO     | game | Completed level Level3
+2026-08-27 20:48:24 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:48:25 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:48:25 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:48:25 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:48:26 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:48:26 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:48:28 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:48:30 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:48:30 | INFO     | game | Completed level Level4
+2026-08-27 20:48:30 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:48:31 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:48:31 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:48:31 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:04 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-27 20:49:07 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-27 20:49:07 | INFO     | game | Completed level Level5
+2026-08-27 20:49:07 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-27 20:49:08 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-27 20:49:09 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:49:09 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:49:11 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:11 | INFO     | game | Completed level Level1
+2026-08-27 20:49:11 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:11 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:49:11 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:49:11 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:12 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:12 | INFO     | game | Completed level Level2
+2026-08-27 20:49:12 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:13 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:49:13 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:49:13 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:15 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:15 | INFO     | game | Completed level Level3
+2026-08-27 20:49:15 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:16 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:49:16 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:49:16 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:18 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:49:21 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:49:21 | INFO     | game | Completed level Level4
+2026-08-27 20:49:21 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:21 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:49:21 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:49:21 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:33 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-27 20:49:35 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-27 20:49:35 | INFO     | game | Completed level Level5
+2026-08-27 20:49:35 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-27 20:49:36 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-08-27 20:49:47 | INFO     | game | Loading level Level1 The Backyard
+2026-08-27 20:49:47 | INFO     | application | Application state: MENU -> PLAYING
+2026-08-27 20:49:50 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:50 | INFO     | game | Completed level Level1
+2026-08-27 20:49:50 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:51 | INFO     | game | Completing level Level1 The Backyard
+2026-08-27 20:49:51 | INFO     | game | Loading level Level2 The Backyard 2
+2026-08-27 20:49:51 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:54 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:54 | INFO     | game | Completed level Level2
+2026-08-27 20:49:54 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:54 | INFO     | game | Completing level Level2 The Backyard 2
+2026-08-27 20:49:54 | INFO     | game | Loading level Level3 The Backyard 3
+2026-08-27 20:49:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:57 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/1
+2026-08-27 20:49:57 | INFO     | game | Completed level Level3
+2026-08-27 20:49:57 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:49:58 | INFO     | game | Completing level Level3 The Backyard 3
+2026-08-27 20:49:58 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:49:58 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:49:59 | INFO     | game | Restarting level Level4 The Moon Park
+2026-08-27 20:49:59 | INFO     | game | Loading level Level4 The Moon Park
+2026-08-27 20:50:02 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 1/2
+2026-08-27 20:50:05 | INFO     | game | Delivered TennisBall to DogHouse. Deliveries: 2/2
+2026-08-27 20:50:05 | INFO     | game | Completed level Level4
+2026-08-27 20:50:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-08-27 20:50:06 | INFO     | game | Completing level Level4 The Moon Park
+2026-08-27 20:50:06 | INFO     | game | Loading level Level5 Big world!
+2026-08-27 20:50:06 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-08-27 20:50:11 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-08-27 20:50:18 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-08-27 20:50:18 | INFO     | game | Completed level Level5
+2026-08-27 20:50:18 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-08-27 20:50:47 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
+2026-08-27 20:50:47 | INFO     | __main__ | Closing The Adventures of Beowulf

@@ -26,15 +26,15 @@ def load_dog_animations():
     """
 
     walk_frames = load_horizontal_spritesheet(
-        DOG_SPRITE_DIR / "walk.png",
-        frame_width=FRAME_WIDTH,
-        frame_height=FRAME_HEIGHT,
+        DOG_SPRITE_DIR / "walk2.png",
+        frame_width=240,
+        frame_height=192,
     )
 
     jump_frames = load_horizontal_spritesheet(
-        DOG_SPRITE_DIR / "jump.png",
-        frame_width=FRAME_WIDTH,
-        frame_height=FRAME_HEIGHT,
+        DOG_SPRITE_DIR / "jump2.png",
+        frame_width=240,
+        frame_height=152,
     )
 
     return {
