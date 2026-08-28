@@ -107,4 +107,6 @@ def build_level() -> Level:
 
         required_deliveries=2,
         next_level_id="Level5",
+
+        background_id="moon",
     )

@@ -51,6 +51,13 @@ class Game:
         self.level = load_level(level_id)
         self.current_level_id = level_id
 
+        self.background_surface = (
+            background.build_background(
+                self.level.background_id,
+                self.screen.get_size(),
+            )
+        )
+
         self.physics_profile = (
             self.level.physics_overrides.resolve(
                 DEFAULT_PHYSICS_PROFILE
@@ -201,7 +208,7 @@ class Game:
 
     def render(self):
         #Update below to be level-dependent
-        background.create_full_background(self.screen, is_day=True)
+        self.screen.blit(self.background_surface,(0, 0),)
 
         self._draw_group(self.level.platforms)
         self._draw_group(self.level.safe_zones)
@@ -209,18 +216,11 @@ class Game:
         self._draw_group(self.level.hazards)
         self._draw_group(self.level.enemies)
 
-        player_screen_rect = self.camera.apply_rect(
-            self.player.rect
-        )
+        player_screen_rect = self.camera.apply_rect(self.player.rect)
 
-        self.screen.blit(
-            self.player.image,
-            player_screen_rect,
-        )
+        self.screen.blit(self.player.image,player_screen_rect,)
 
-        self._draw_carried_item(
-            player_screen_rect
-        )
+        self._draw_carried_item(player_screen_rect)
 
         pygame.display.flip()
 

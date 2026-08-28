@@ -53,5 +53,7 @@ class Level:
     required_deliveries: int = 1
     next_level_id: str | None = None
 
+    # ID into Utilities.background.BACKGROUND_REGISTRY.
+    # If unspecified, levels use the standard day background.
     background_id: str = "day"
     music_track: str | None = None
