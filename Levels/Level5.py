@@ -5,7 +5,7 @@ from Entities.Avatar import InGameObject, Geometry
 from Config.config import PhysicsOverrides
 from Entities import object_factory
 from Config.config import SCREEN
-
+from Entities.Enemy import HomingEnemy
 
 
 def build_level() -> Level:
@@ -44,6 +44,18 @@ def build_level() -> Level:
         )
     )
 
+    enemies.add(
+        HomingEnemy(
+            name="Homing Enemy",
+            position=(1150, 450),
+            speed=500.0,
+            detection_radius=550.0,
+            flee_speed=1000.0,
+            flee_duration=1.5,
+            scareable_by_bark=False
+        )
+    )
+
     
     return Level(
         level_id="Level5",
@@ -67,5 +79,5 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=2,
-        next_level_id=None,
+        next_level_id="Level6",
     )

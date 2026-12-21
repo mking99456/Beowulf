@@ -1,6 +1,6 @@
 # game.py
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pygame
 import logging
@@ -9,6 +9,8 @@ from Levels.level_loader import load_level
 from input import gather_input
 from update import update_player
 from Config.config import DEFAULT_PHYSICS_PROFILE, SCREEN, WORLD
+from Config.item_assets import load_equipment_image
+from Config.dog_actions import BARK
 import Utilities.background as background
 from enum import Enum, auto
 from Utilities.camera import Camera
@@ -45,13 +47,16 @@ class Game:
         self.carried_item = None
         self.delivered_items = 0
 
+        self.player_equipment = []
+        
         self.load_level(starting_level_id)
+        
 
     def load_level(self, level_id):
         self.level = load_level(level_id)
         self.current_level_id = level_id
 
-        self.background_surface = (
+        self.background_renderer = (
             background.build_background(
                 self.level.background_id,
                 self.screen.get_size(),
@@ -66,6 +71,7 @@ class Game:
 
         self._reset_level_state()
         self._apply_player_spawn()
+        self._load_player_equipment()
 
         self.camera.snap_to(self.player,self.level.world_size)
 
@@ -74,6 +80,8 @@ class Game:
     def _reset_level_state(self):
         self.carried_item = None
         self.delivered_items = 0
+        self.faint_time_remaining = 0.0
+        self.player.is_carrying = False
 
     def _apply_player_spawn(self):
         spawn = self.level.player_spawn
@@ -103,20 +111,10 @@ class Game:
         self.load_level(next_level_id)
     
     def _handle_hazards(self):
-        hazard = self._collided_sprite(
+        return self._collided_sprite(
             self.player,
             self.level.hazards,
         )
-
-        enemy = self._collided_sprite(
-            self.player,
-            self.level.enemies,
-        )
-
-        if hazard is not None or enemy is not None:
-            return True
-
-        return False
     
     @staticmethod
     def _collided_sprite(player, group):
@@ -125,6 +123,35 @@ class Game:
             group,
             collided=pygame.sprite.collide_mask,
         )
+    
+    def _collided_dangerous_actor(self):
+        """
+        Check both enemies and creatures for dangerous contact.
+        """
+        for group in (
+            self.level.enemies,
+            self.level.creatures,
+        ):
+            hits = pygame.sprite.spritecollide(
+                self.player,
+                group,
+                dokill=False,
+                collided=pygame.sprite.collide_mask,
+            )
+
+            dangerous_by_default = (
+                group is self.level.enemies
+            )
+
+            for actor in hits:
+                if getattr(
+                    actor,
+                    "is_dangerous",
+                    dangerous_by_default,
+                ):
+                    return actor
+
+        return None
 
     def _handle_collectibles(self):
         """
@@ -140,8 +167,14 @@ class Game:
 
         if item is None:
             return
+        
+        # A nearby unscared creature can guard this item.
+        for creature in self.level.creatures:
+            if creature.is_guarding(item):
+                return
 
         self.carried_item = item
+        self.player.is_carrying = True
 
         # Remove the item from the visible/collidable level group while
         # preserving the object itself in self.carried_item.
@@ -166,6 +199,7 @@ class Game:
 
         delivered_item = self.carried_item
         self.carried_item = None
+        self.player.is_carrying = False
         self.delivered_items += 1
 
         logger.info(
@@ -175,24 +209,129 @@ class Game:
         )
 
         #if self.delivered_items >= self.level.required_deliveries:
+
+    def _handle_bark(self):
+        bark_origin = pygame.Vector2(
+            self.player.rect.center
+        )
+
+        bark_radius_sq = BARK.radius_px ** 2
+
+        logger.info("Beowulf barked")
+
+        for creature in self.level.creatures:
+            displacement = (
+                pygame.Vector2(creature.rect.center)
+                - bark_origin
+            )
+
+            if displacement.length_squared() <= bark_radius_sq:
+                creature.react_to_bark(
+                    bark_origin
+                )
+
+                logger.info(
+                    "Bark affected creature: %s",
+                    creature.name,
+                )
+
+        for enemy in self.level.enemies:
+
+            # Not every enemy needs to respond to barking.
+            reaction = getattr(enemy,"react_to_bark",None)
+            if reaction is None:
+                continue
+            displacement = (pygame.Vector2(enemy.rect.center) - bark_origin)
+            if (displacement.length_squared() <= bark_radius_sq):
+                if reaction(bark_origin):
+                    logger.info("Bark frightened enemy: %s",enemy.name)
     
-    def _draw_carried_item(
-        self,
-        player_screen_rect,
-    ):
+    def _draw_carried_item(self, player_screen_rect):
+        """
+        Draw the carried object attached to Beowulf's mouth.
+
+        The mouth attachment point changes with the active
+        animation and frame, so carried objects follow
+        the dog's head as he walks, jumps, or barks.
+        """
+
         if self.carried_item is None:
             return
 
-        rect = self.carried_item.image.get_rect(
-            midbottom=(
-                player_screen_rect.centerx,
-                player_screen_rect.top - 5,
-            )
+        # --------------------------------------------------
+        # 1. Get the current mouth attachment point
+        # --------------------------------------------------
+
+        mouth_local = self.player.get_attachment_point(
+            "mouth"
         )
 
+        if mouth_local is None:
+            logger.warning(
+                "Animation %s has no mouth attachment point",
+                self.player.animator.current_name,
+            )
+            return
+
+        # --------------------------------------------------
+        # 2. Convert sprite-local coordinates to screen
+        # --------------------------------------------------
+
+        mouth_screen = pygame.Vector2(
+            player_screen_rect.left + mouth_local.x,
+            player_screen_rect.top + mouth_local.y,
+        )
+
+        # --------------------------------------------------
+        # 3. Prepare the carried object's image
+        # --------------------------------------------------
+
+        item_image = self.carried_item.image
+
+        # A small amount of overlap makes the item appear
+        # held in the mouth instead of floating in front.
+        grip_overlap = 5
+
+        # --------------------------------------------------
+        # 4. Position the item according to facing direction
+        # --------------------------------------------------
+
+        if self.player.facing_direction >= 0:
+
+            # Dog faces right.
+            # Item extends to the right of the mouth.
+            item_rect = item_image.get_rect(
+                midleft=(
+                    round(mouth_screen.x - grip_overlap),
+                    round(mouth_screen.y),
+                )
+            )
+
+        else:
+
+            # Dog faces left.
+            # Flip the item so it faces with Beowulf.
+            item_image = pygame.transform.flip(
+                item_image,
+                True,
+                False,
+            )
+
+            # Item extends to the left of the mouth.
+            item_rect = item_image.get_rect(
+                midright=(
+                    round(mouth_screen.x + grip_overlap),
+                    round(mouth_screen.y),
+                )
+            )
+
+        # --------------------------------------------------
+        # 5. Draw
+        # --------------------------------------------------
+
         self.screen.blit(
-            self.carried_item.image,
-            rect,
+            item_image,
+            item_rect,
         )
 
     def _draw_group(self, group):
@@ -206,34 +345,215 @@ class Game:
                 screen_rect,
             )
 
+    def _load_player_equipment(self):
+        #Build the visual equipment list for the current level.
+
+        self.player_equipment = []
+
+        for equipment_id in (self.level.player_equipment):
+            image, spec = load_equipment_image(equipment_id)
+            self.player_equipment.append((equipment_id,image,spec,))
+
+    def _draw_player_equipment(
+        self,
+        player_screen_rect,
+    ):
+        for (
+            equipment_id,
+            source_image,
+            spec,
+        ) in self.player_equipment:
+
+            # Current anatomical attachment point within the
+            # player's animation frame.
+            player_anchor_local = (
+                self.player.get_attachment_point(
+                    spec.player_attachment
+                )
+            )
+
+            if player_anchor_local is None:
+                logger.warning(
+                    "Player animation %s has no attachment "
+                    "point %s for equipment %s",
+                    self.player.animator.current_name,
+                    spec.player_attachment,
+                    equipment_id,
+                )
+                continue
+
+            # Convert from sprite-local coordinates to screen coordinates.
+            player_anchor_screen = pygame.Vector2(
+                player_screen_rect.left
+                + player_anchor_local.x,
+                player_screen_rect.top
+                + player_anchor_local.y,
+            )
+
+            ##debug
+            #pygame.draw.circle(
+            #    self.screen,
+            #    "magenta",
+            #    (
+            #        round(player_anchor_screen.x),
+            #        round(player_anchor_screen.y),
+            #    ),
+            #    4,
+            #)
+
+            image = source_image
+
+            mount_x, mount_y = spec.mount_point
+
+            # Mirror both the artwork and its mount location.
+            if (
+                self.player.facing_direction < 0
+                and spec.flip_with_player
+            ):
+                image = pygame.transform.flip(
+                    source_image,
+                    True,
+                    False,
+                )
+
+                mount_x = (
+                    image.get_width()
+                    - 1
+                    - mount_x
+                )
+
+            equipment_rect = image.get_rect()
+
+            ##debug
+            #helmet_mount_screen = (
+            #    equipment_rect.left + mount_x,
+            #    equipment_rect.top + mount_y,
+            #)
+
+            #pygame.draw.circle(
+            #    self.screen,
+            #    "cyan",
+            #    helmet_mount_screen,
+            #    3,
+            #)
+
+            # Align the helmet's mount point exactly to the
+            # dog's current head attachment point.
+            equipment_rect.topleft = (
+                round(
+                    player_anchor_screen.x
+                    - mount_x
+                ),
+                round(
+                    player_anchor_screen.y
+                    - mount_y
+                ),
+            )
+
+            self.screen.blit(
+                image,
+                equipment_rect,
+            )
+
     def render(self):
         #Update below to be level-dependent
-        self.screen.blit(self.background_surface,(0, 0),)
-
+        self.background_renderer.draw(self.screen,self.camera.offset.x)
         self._draw_group(self.level.platforms)
         self._draw_group(self.level.safe_zones)
         self._draw_group(self.level.collectibles)
         self._draw_group(self.level.hazards)
         self._draw_group(self.level.enemies)
+        self._draw_group(self.level.creatures)
 
         player_screen_rect = self.camera.apply_rect(self.player.rect)
 
         self.screen.blit(self.player.image,player_screen_rect,)
+        self._draw_player_equipment(player_screen_rect)
 
         self._draw_carried_item(player_screen_rect)
+
+        if self.player.action_state is ActionState.BARKING:
+            center_world = pygame.Vector2(self.player.rect.center)
+            center_screen = self.camera.world_to_screen(center_world)
+
+            pygame.draw.circle(
+                self.screen,
+                "lightblue",
+                (
+                    round(center_screen.x),
+                    round(center_screen.y),
+                ),
+                round(BARK.radius_px),
+                width=2,
+            )
+        
+        if self.faint_time_remaining > 0.0:
+            overlay = pygame.Surface(self.screen.get_size(),pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 130))
+            self.screen.blit(overlay,(0, 0),)
+            font = pygame.font.Font(None,64)
+            text = font.render("Beowulf fainted!",True,"white")
+            text_rect = text.get_rect(center=self.screen.get_rect().center)
+            self.screen.blit(text,text_rect)
 
         pygame.display.flip()
 
     def update(self, dt, events) -> GameEvent:
+        # ------------------------------------------
+        # Player fainting
+        # ------------------------------------------
+
+        if self.faint_time_remaining > 0.0:
+
+            self.faint_time_remaining -= dt
+
+            if self.faint_time_remaining <= 0.0:
+                self.restart_level()
+
+            return GameEvent.NONE
+
         #dt = self.clock.tick(SCREEN.fps) / 1000.0
         intent = gather_input(events)
 
         if intent.pause_requested:
             return GameEvent.PAUSE_REQUESTED
+        
+        # --------------------------------------------------
+        # Player actions
+        # --------------------------------------------------
+
+        bark_started = False
+
+        if intent.bark_pressed:
+            bark_started = self.player.try_start_action(
+                ActionState.BARKING
+            )
+
+        # --------------------------------------------------
+        # Movement restrictions
+        # --------------------------------------------------
+
+        physics_intent = intent
+
+        if self.player.movement_locked:
+            # Disable player-controlled movement and jumping.
+            physics_intent = replace(
+                intent,
+                move_dir=pygame.Vector2(0, 0),
+                jump_pressed=False,
+            )
+
+            # Stop existing horizontal momentum.
+            # Gravity and vertical collisions remain active.
+            #velocity = pygame.Vector2(
+            #    self.player.get_velocity()
+            #)
+            #velocity.x = 0.0
+            #self.player.set_velocity(velocity)
 
         update_player(
             player=self.player,
-            intent=intent,
+            intent=physics_intent,
             dt=dt,
             ground_y=(
                 self.screen.get_height()
@@ -244,24 +564,67 @@ class Game:
             physics_profile=self.physics_profile,
         )
 
-        self.player.update_state_from_motion(intent)
+        self.player.update_state_from_motion(physics_intent)
+        if bark_started:
+            self._handle_bark()
+        self.player.update_action(dt)
         self.player.update_animation(dt)
 
-        if self._handle_hazards():
-            self.restart_level()
-            self.camera.snap_to(self.player, self.level.world_size)
+        # Non-hostile creatures update independently
+        self.level.creatures.update(dt)
+
+        # Enemies update independently
+        # All enemies receive the current player as a target
+        self.level.enemies.update(dt,self.player)
+
+        # All hazards and dangerous actors use the same fainting sequence.
+        hazard = self._handle_hazards()
+        dangerous_actor = self._collided_dangerous_actor()
+
+        collision_source = (
+            hazard if hazard is not None
+            else dangerous_actor
+        )
+
+        if collision_source is not None:
+            logger.info(
+                "Beowulf fainted after touching %s",
+                collision_source.name,
+            )
+
+            self.faint_time_remaining = 0.8
+
+            self.camera.follow(
+                self.player,
+                self.level.world_size,
+            )
+
             return GameEvent.NONE
-        
+
+        # --------------------------------------------------
+        # Collectibles and deliveries
+        # --------------------------------------------------
+
         self._handle_collectibles()
         self._handle_safe_zones()
 
-        if (self.delivered_items >= self.level.required_deliveries):
-            logger.info("Completed level %s",self.current_level_id)
+        # --------------------------------------------------
+        # Level completion
+        # --------------------------------------------------
+
+        if self.delivered_items >= self.level.required_deliveries:
             if self.level.next_level_id is None:
                 return GameEvent.GAME_COMPLETE
-            
+
             return GameEvent.LEVEL_COMPLETE
 
-        self.camera.follow(self.player, self.level.world_size)
+        # --------------------------------------------------
+        # Camera update
+        # --------------------------------------------------
+
+        self.camera.follow(
+            self.player,
+            self.level.world_size,
+        )
 
         return GameEvent.NONE

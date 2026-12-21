@@ -2,6 +2,7 @@ import pygame
 from enum import Enum, auto
 from Entities.Avatar import Avatar
 from Utilities.animation import AnimationController
+from Config.dog_actions import BARK
 
 class LocomotionState(Enum):
     IDLE = auto()
@@ -15,6 +16,10 @@ class ActionState(Enum):
     BARKING = auto()
     BITING = auto()
     BATTING = auto()
+
+ACTION_DEFINITIONS = {
+    ActionState.BARKING: BARK,
+}
 
 class Dog(Avatar):
     MOTION_EPS = 1.0 #pixels / second
@@ -37,6 +42,9 @@ class Dog(Avatar):
 
         self.locomotion_state = LocomotionState.IDLE
         self.action_state = ActionState.NONE
+        self.action_time_remaining = 0.0
+        self.action_cooldown_remaining = 0.0
+        self.is_carrying = False
 
         self.facing_direction = 1
 
@@ -70,6 +78,66 @@ class Dog(Avatar):
         else:
             self.locomotion_state = LocomotionState.IDLE
 
+    def try_start_action(self, action: ActionState) -> bool:
+        """
+        Attempt to start an action.
+
+        Returns True only when the action actually starts.
+        """
+
+        if self.action_state is not ActionState.NONE:
+            return False
+
+        if self.action_cooldown_remaining > 0.0:
+            return False
+
+        if action not in ACTION_DEFINITIONS:
+            return False
+
+        definition = ACTION_DEFINITIONS[action]
+
+        self.action_state = action
+        self.action_time_remaining = definition.duration
+
+        return True
+
+
+    def update_action(self, dt):
+        """
+        Advance the active action timer.
+
+        The action state automatically returns to NONE after its duration.
+        Cooldown begins when the action finishes.
+        """
+
+        if self.action_state is not ActionState.NONE:
+            self.action_time_remaining = max(
+                0.0,
+                self.action_time_remaining - dt,
+            )
+
+            if self.action_time_remaining <= 0.0:
+                finished_action = self.action_state
+                definition = ACTION_DEFINITIONS[finished_action]
+
+                self.action_state = ActionState.NONE
+                self.action_cooldown_remaining = definition.cooldown
+
+        else:
+            self.action_cooldown_remaining = max(
+                0.0,
+                self.action_cooldown_remaining - dt,
+            )
+
+
+    @property
+    def movement_locked(self) -> bool:
+        if self.action_state is ActionState.NONE:
+            return False
+
+        definition = ACTION_DEFINITIONS[self.action_state]
+        return definition.locks_movement
+
     def choose_animation(self):
         # Action animations take priority.
         if self.action_state is ActionState.BARKING:
@@ -90,11 +158,16 @@ class Dog(Avatar):
             #return "fall"
 
         if self.locomotion_state is LocomotionState.WALKING:
+            if (self.is_carrying and self.animator.has_clip("walk_carry")):
+                return "walk_carry"
             return "walk"
 
         if self.locomotion_state is LocomotionState.RUNNING:
             return "run"
 
+        # Idle pose: first walking frame.
+        if (self.is_carrying and self.animator.has_clip("walk_carry")):
+            return "walk_carry"
         return "walk" #current default
     
     def update_animation(self, dt):
@@ -103,12 +176,30 @@ class Dog(Avatar):
         if animation_name is None:
             return
         
+        # Save the animation's current frame before switching.
+        previous_name = self.animator.current_name
+        previous_frame = self.animator.frame_index
+        previous_timer = self.animator.frame_timer
+
         self.animator.play(animation_name)
-        
+
+        # Preserve stride phase when switching between
+        # normal walk and open-mouth walk.
         if (
-            self.locomotion_state is LocomotionState.IDLE
-            and self.action_state is ActionState.NONE
-            and animation_name == "walk"
+            {previous_name, animation_name}
+            == {"walk", "walk_carry"}
+        ):
+            self.animator.frame_index = min(
+                previous_frame,
+                len(self.animator.current_clip.frames) - 1,
+            )
+
+            self.animator.frame_timer = previous_timer
+        
+        if (animation_name in ("walk","walk_carry")
+            and (self.locomotion_state is LocomotionState.IDLE
+                or self.action_state is ActionState.BARKING
+            )
         ):
             self.animator.frame_index = 0
             self.animator.frame_timer = 0.0
@@ -170,9 +261,37 @@ class Dog(Avatar):
         )
 
     def reset_visual_state(self, facing_direction=1):
+        self.is_carrying = False
         self.facing_direction = facing_direction
         self.locomotion_state = LocomotionState.IDLE
         self.action_state = ActionState.NONE
+        self.action_time_remaining = 0.0
+        self.action_cooldown_remaining = 0.0
 
         self.animator.current_name = None
         self.update_animation(0.0)
+
+    def get_attachment_point(self, name):
+        """
+        Return an attachment point relative to the current displayed
+        sprite's top-left corner.
+
+        Attachment coordinates are authored for the source artwork
+        facing right, so mirror x when facing left.
+        """
+
+        point = self.animator.get_attachment_point(name)
+
+        if point is None:
+            return None
+
+        point = pygame.Vector2(point)
+
+        if self.facing_direction < 0:
+            point.x = (
+                self.image.get_width()
+                - 1
+                - point.x
+            )
+
+        return point

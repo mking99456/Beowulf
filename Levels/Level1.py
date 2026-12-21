@@ -115,5 +115,7 @@ def build_level() -> Level:
         hazards=hazards,
         enemies=enemies,
         required_deliveries=1,
-        next_level_id = "Level2"
+        next_level_id = "Level2",
+        transition_images=("IMG_8709.JPG",),
+        transition_caption="Level Complete!",
     )

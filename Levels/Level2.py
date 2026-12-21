@@ -1,9 +1,11 @@
-# Levels/Level1.py
+# Levels/Level2.py
 
 import pygame
 
 from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
+from Entities.object_factory import *
+from Entities.Bird import Bird
 
 
 def build_level() -> Level:
@@ -52,16 +54,9 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     collectibles.add(
-        InGameObject(
-            name="TennisBall",
-            position=(800, 350),
-            geometry=Geometry(
-                shape_type="circle",
-                width=25,
-                height=25,
-                color="yellow",
-            ),
-            kind="collectible",
+        make_chicken_wing(
+            name="Chicken Wing",
+            position=(800, 300),
         )
     )
 
@@ -101,6 +96,18 @@ def build_level() -> Level:
         )
     )
 
+    # ---------------------------------------------------------
+    # Creatures
+    # ---------------------------------------------------------
+    creatures = pygame.sprite.Group()
+
+    creatures.add(
+        Bird(
+            name="Backyard Bird",
+            position=(815, 315),
+        )
+    )
+
     return Level(
         level_id = "Level2",
         display_name = "The Backyard 2",
@@ -115,6 +122,9 @@ def build_level() -> Level:
         safe_zones=safe_zones,
         hazards=hazards,
         enemies=enemies,
+        creatures=creatures,
         required_deliveries=1,
-        next_level_id = "Level3"
+        next_level_id = "Level3",
+        transition_images=("Happy.JPEG",),
+        transition_caption="Level Complete!",
     )

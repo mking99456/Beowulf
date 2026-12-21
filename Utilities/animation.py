@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import pygame
 
 @dataclass
@@ -7,6 +7,24 @@ class AnimationClip:
     fps: float
     loop: bool = True
     #lock_on_last_frame: bool = False
+
+    # Example:
+    # {
+    #     "head": [(207, 119), (207, 119), (207, 113)]
+    # }
+    attachment_points: dict[
+        str,
+        list[tuple[int, int]]
+    ] = field(default_factory=dict)
+
+    def __post_init__(self):
+        for name, points in self.attachment_points.items():
+            if len(points) != len(self.frames):
+                raise ValueError(
+                    f"Attachment point {name!r} has "
+                    f"{len(points)} entries, but animation "
+                    f"has {len(self.frames)} frames."
+                )
 
 def load_horizontal_spritesheet(
     path,
@@ -139,3 +157,16 @@ class AnimationController:
     
     def has_clip(self, name):
         return name in self.clips
+    
+    def get_attachment_point(self, name):
+        if self.current_clip is None:
+            return None
+
+        points = self.current_clip.attachment_points.get(name)
+
+        if points is None:
+            return None
+
+        return pygame.Vector2(
+            points[self.frame_index]
+        )

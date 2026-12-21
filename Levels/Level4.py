@@ -109,4 +109,5 @@ def build_level() -> Level:
         next_level_id="Level5",
 
         background_id="moon",
+        player_equipment=("moon_helmet",),
     )

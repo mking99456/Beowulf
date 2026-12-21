@@ -37,19 +37,21 @@ class Level:
     hazards: pygame.sprite.Group = field(
         default_factory=pygame.sprite.Group
     )
+    creatures: pygame.sprite.Group = field(
+        default_factory=pygame.sprite.Group
+    )
+    enemies: pygame.sprite.Group = field(
+        default_factory=pygame.sprite.Group
+    )
     collectibles: pygame.sprite.Group = field(
         default_factory=pygame.sprite.Group
     )
     safe_zones: pygame.sprite.Group = field(
         default_factory=pygame.sprite.Group
     )
-    enemies: pygame.sprite.Group = field(
-        default_factory=pygame.sprite.Group
-    )
     goals: pygame.sprite.Group = field(
         default_factory=pygame.sprite.Group
     )
-
     required_deliveries: int = 1
     next_level_id: str | None = None
 
@@ -57,3 +59,10 @@ class Level:
     # If unspecified, levels use the standard day background.
     background_id: str = "day"
     music_track: str | None = None
+
+    player_equipment: tuple[str, ...] = ()
+
+    # Images that may be displayed after completing this level.
+    # Filenames are relative to Image/Intermissio.ns/
+    transition_images: tuple[str, ...] = ()
+    transition_caption: str | None = None

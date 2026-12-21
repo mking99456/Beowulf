@@ -5,6 +5,8 @@ import pygame
 from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
 from Config.config import PhysicsOverrides
+from Entities.Enemy import PatrolEnemy
+from Config.config import SCREEN, WORLD
 
 def build_level() -> Level:
     platforms = pygame.sprite.Group()
@@ -63,6 +65,27 @@ def build_level() -> Level:
         )
     )
 
+    # ---------------------------------------------------------
+    # Patrolling enemy
+    # ---------------------------------------------------------
+
+    ground_y = SCREEN.height - WORLD.ground_height
+    enemy_height = 42
+
+    enemies.add(
+        PatrolEnemy(
+            name="Patrol Enemy",
+            position=(
+                650,
+                ground_y - enemy_height,
+            ),
+            patrol_min_x=600,
+            patrol_max_x=880,
+            speed=250.0,
+        )
+    )
+
+
     return Level(
         level_id="Level3",
         display_name="The Backyard 3",
@@ -94,7 +117,8 @@ def build_level() -> Level:
 
         required_deliveries=1,
         next_level_id="Level4",
+        transition_images=("IMG_8609.JPG",),
 
-        #background_id="backyard_day",
+        background_id="building",
         #music_id="backyard_theme",
     )
