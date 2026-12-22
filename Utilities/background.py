@@ -65,6 +65,8 @@ BACKGROUND_REGISTRY = {
         # Temporary lunar ground color.
         # Change this later if/when you create dedicated moon ground art.
         ground_color=(110, 110, 110),
+        wrap_x=True,
+        scroll_factor=0.2
     ),
 
     "building": BackgroundSpec(

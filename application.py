@@ -10,6 +10,9 @@ from enum import Enum, auto
 
 from game import Game, GameEvent
 from Entities.player_factory import create_player
+from Utilities.cutscene import CutscenePlayer
+from Utilities.save_progress import SavedProgress, load_progress, save_progress, save_file_path
+from Utilities.options_screen import draw_options_screen
 
 from Utilities.animation import (
     AnimationClip,
@@ -22,6 +25,8 @@ from Utilities.screen_art import load_intermission_image, fit_image_to_screen, d
 
 class ApplicationState(Enum):
     MENU = auto()
+    OPTIONS = auto()
+    OPENING_CUTSCENE = auto()
     PLAYING = auto()
     PAUSED = auto()
     LEVEL_COMPLETE = auto()
@@ -36,6 +41,10 @@ class Application:
 
         self.state = ApplicationState.MENU
         self.game = None
+        self.saved_progress = load_progress()
+        self.pending_game = None
+        self.cutscene = None
+        self.options_return_state = ApplicationState.MENU
 
         self.level_complete_image = None
         self.level_complete_caption = None
@@ -72,16 +81,95 @@ class Application:
 
         self.state = new_state
 
-    def start_new_game(self):
-        player = create_player()
+    def open_options(self, return_state: ApplicationState):
+        """Remember whether Options was opened from MENU or PAUSED."""
+        self.saved_progress = load_progress()
+        self.options_return_state = return_state
+        logger.info("Save file location: %s", save_file_path())
+        self.set_state(ApplicationState.OPTIONS)
 
+    def _update_options(self, events):
+        for event in events:
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                self.set_state(self.options_return_state)
+                return
+
+        draw_options_screen(
+            self.screen,
+            self.saved_progress,
+            return_to=(
+                "pause" if self.options_return_state is ApplicationState.PAUSED
+                else "menu"
+            ),
+        )
+        pygame.display.flip()
+
+    def start_new_game(self):
+        """A new game starts after the opening cutscene."""
+        self.pending_game = ("Level1", ())
+        self.cutscene = CutscenePlayer(fps=6.5)
+        self.set_state(ApplicationState.OPENING_CUTSCENE)
+
+    def _launch_game(self, level_id, completed_levels=()):
+        player = create_player()
         self.game = Game(
             screen=self.screen,
             player=player,
-            starting_level_id="Level1",
+            starting_level_id=level_id,
         )
-
+        self.game.completed_levels.update(completed_levels)
+        self.cutscene = None
+        self.pending_game = None
         self.set_state(ApplicationState.PLAYING)
+
+    def continue_game(self):
+        """Resume from the next uncompleted level, not an in-level snapshot."""
+        progress = load_progress()
+        if progress is None or progress.game_completed or not progress.next_level_id:
+            return
+        # Saved level IDs are validated on load; also verify the level exists.
+        from pathlib import Path
+        level_file = Path(__file__).resolve().parent / "Levels" / f"{progress.next_level_id}.py"
+        if not level_file.is_file():
+            logger.warning("Saved level %s is not installed", progress.next_level_id)
+            return
+        self._launch_game(progress.next_level_id, progress.completed_levels)
+
+    def _update_opening_cutscene(self, dt, events):
+        for event in events:
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key == pygame.K_ESCAPE:
+                self.cutscene = None
+                self.pending_game = None
+                self.set_state(ApplicationState.MENU)
+                return
+            if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                self._launch_game(*self.pending_game)
+                return
+        if self.cutscene.update(dt):
+            self._launch_game(*self.pending_game)
+            return
+        self.cutscene.draw(self.screen)
+
+    def _record_level_completion(self):
+        """Save at a level boundary, never during the middle of an encounter."""
+        self.game.completed_levels.add(self.game.current_level_id)
+        next_id = self.game.level.next_level_id
+        progress = SavedProgress(
+            next_level_id=next_id,
+            completed_levels=tuple(sorted(self.game.completed_levels)),
+            game_completed=(next_id is None),
+        )
+        try:
+            save_progress(progress)
+            self.saved_progress = progress
+            logger.info("Saved progress at level %s -> %s",
+                        self.game.current_level_id, next_id)
+        except OSError:
+            logger.exception("Could not save game progress")
 
     def run(self):
         while self.state is not ApplicationState.EXITING:
@@ -95,6 +183,12 @@ class Application:
 
             if self.state is ApplicationState.MENU:
                 self._update_menu(dt, events)
+
+            elif self.state is ApplicationState.OPTIONS:
+                self._update_options(events)
+
+            elif self.state is ApplicationState.OPENING_CUTSCENE:
+                self._update_opening_cutscene(dt, events)
 
             elif self.state is ApplicationState.PLAYING:
                 self._update_playing(dt, events)
@@ -117,6 +211,14 @@ class Application:
                 self.start_new_game()
                 return
 
+            if event.key == pygame.K_c:
+                self.continue_game()
+                return
+
+            if event.key == pygame.K_o:
+                self.open_options(ApplicationState.MENU)
+                return
+
             if event.key == pygame.K_ESCAPE:
                 self.set_state(
                     ApplicationState.EXITING
@@ -132,6 +234,26 @@ class Application:
             (0, 0),
         )
 
+        if self.saved_progress and not self.saved_progress.game_completed:
+            font = pygame.font.Font(None, 32)
+            text = font.render(
+                f"Press C to continue {self.saved_progress.next_level_id}",
+                True, "white",
+            )
+            backing = text.get_rect(bottomleft=(16, self.screen.get_height() - 14)).inflate(20, 10)
+            pygame.draw.rect(self.screen, "black", backing)
+            self.screen.blit(text, text.get_rect(center=backing.center))
+
+        # Menu artwork already contains Enter; overlay only new controls.
+        hint_font = pygame.font.Font(None, 30)
+        options_hint = hint_font.render("O  Options / Controls", True, "white")
+        hint_rect = options_hint.get_rect(
+            bottomright=(self.screen.get_width() - 20, self.screen.get_height() - 14)
+        )
+        backing = hint_rect.inflate(22, 12)
+        pygame.draw.rect(self.screen, "black", backing, border_radius=5)
+        self.screen.blit(options_hint, hint_rect)
+
         pygame.display.flip()
 
     def _update_playing(self, dt, events):
@@ -142,11 +264,13 @@ class Application:
             return
 
         elif result is GameEvent.LEVEL_COMPLETE:
+            self._record_level_completion()
             self._prepare_level_complete_screen()
             self.set_state(ApplicationState.LEVEL_COMPLETE)
             return
 
         elif result is GameEvent.GAME_COMPLETE:
+            self._record_level_completion()
             self.set_state(ApplicationState.GAME_COMPLETE)
             return
 
@@ -166,10 +290,15 @@ class Application:
                 self.set_state(ApplicationState.MENU)
                 return
 
+            if event.key == pygame.K_o:
+                self.open_options(ApplicationState.PAUSED)
+                return
+
         self._draw_centered_screen(
             "Paused",
             (
                 "Press Escape to resume",
+                "Press O for options and controls",
                 "Press M for the main menu",
             ),
         )
@@ -196,9 +325,11 @@ class Application:
             level.transition_images
         )
 
-        source_image = load_intermission_image(
-            filename
-        )
+        try:
+            source_image = load_intermission_image(filename)
+        except (FileNotFoundError, pygame.error) as exc:
+            logger.warning("Skipping missing intermission image %s: %s", filename, exc)
+            return
 
         self.level_complete_image = (
             fit_image_to_screen(

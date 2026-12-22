@@ -58,6 +58,7 @@ def build_level() -> Level:
             patrol_min_x=1085,
             patrol_max_x=1460,
             speed=155.0,
+            wear_helmet = True
         )
     )
     hazards.add(

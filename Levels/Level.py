@@ -58,11 +58,13 @@ class Level:
     # ID into Utilities.background.BACKGROUND_REGISTRY.
     # If unspecified, levels use the standard day background.
     background_id: str = "day"
+    background_scroll_factor: float | None = None
+    background_offset: tuple[int, int] = (0, 0)
     music_track: str | None = None
 
     player_equipment: tuple[str, ...] = ()
 
     # Images that may be displayed after completing this level.
-    # Filenames are relative to Image/Intermissio.ns/
+    # Filenames are relative to Image/Intermissions/
     transition_images: tuple[str, ...] = ()
     transition_caption: str | None = None

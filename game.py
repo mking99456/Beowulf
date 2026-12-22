@@ -336,14 +336,16 @@ class Game:
 
     def _draw_group(self, group):
         for sprite in group:
-            screen_rect = self.camera.apply_rect(
-                sprite.rect
-            )
+            screen_rect = self.camera.apply_rect(sprite.rect)
+            # Draw the main sprite.
+            self.screen.blit(sprite.image,screen_rect)
 
-            self.screen.blit(
-                sprite.image,
-                screen_rect,
-            )
+            # Draw optional equipment or other
+            # visual overlays, if supported.
+            draw_overlay = getattr(sprite,"draw_overlay",None)
+
+            if callable(draw_overlay):
+                draw_overlay(self.screen,screen_rect)
 
     def _load_player_equipment(self):
         #Build the visual equipment list for the current level.
