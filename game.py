@@ -1,6 +1,6 @@
 # game.py
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 import pygame
 import logging
@@ -8,13 +8,13 @@ import logging
 from Levels.level_loader import load_level
 from input import gather_input
 from update import update_player
-from Config.config import DEFAULT_PHYSICS_PROFILE, SCREEN, WORLD
+from Config.config import DEFAULT_PHYSICS_PROFILE, WORLD
 from Config.item_assets import load_equipment_image
 from Config.dog_actions import BARK
 import Utilities.background as background
 from enum import Enum, auto
 from Utilities.camera import Camera
-from Entities.Dog import LocomotionState, ActionState
+from Entities.Dog import ActionState
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,16 @@ class Game:
         self.delivered_items = 0
 
         self.player_equipment = []
-        
+        self._carried_item_left_image = None
+
+        # Cache the faint overlay/text instead of allocating each frame.
+        self._faint_overlay = pygame.Surface(
+            self.screen.get_size(), pygame.SRCALPHA
+        )
+        self._faint_overlay.fill((0, 0, 0, 130))
+        faint_font = pygame.font.Font(None, 64)
+        self._faint_text = faint_font.render("Beowulf fainted!", True, "white")
+
         self.load_level(starting_level_id)
         
 
@@ -79,6 +88,7 @@ class Game:
 
     def _reset_level_state(self):
         self.carried_item = None
+        self._carried_item_left_image = None
         self.delivered_items = 0
         self.faint_time_remaining = 0.0
         self.player.is_carrying = False
@@ -168,19 +178,25 @@ class Game:
         if item is None:
             return
         
-        # A nearby unscared creature can guard this item.
-        for creature in self.level.creatures:
-            if creature.is_guarding(item):
-                return
+        # Harmless bluebirds, American goose guardians, and optionally
+        # American patrollers / homing geese can guard specific items.
+        for group in (self.level.creatures, self.level.enemies):
+            for actor in group:
+                guarding = getattr(actor, "is_guarding", None)
+                if callable(guarding) and guarding(item):
+                    return
 
         self.carried_item = item
+        self._carried_item_left_image = pygame.transform.flip(
+            item.image, True, False
+        )
         self.player.is_carrying = True
 
         # Remove the item from the visible/collidable level group while
         # preserving the object itself in self.carried_item.
         self.level.collectibles.remove(item)
 
-        print(f"Collected: {item.name}")
+        logger.info("Collected: %s", item.name)
 
     def _handle_safe_zones(self):
         """
@@ -199,6 +215,7 @@ class Game:
 
         delivered_item = self.carried_item
         self.carried_item = None
+        self._carried_item_left_image = None
         self.player.is_carrying = False
         self.delivered_items += 1
 
@@ -311,11 +328,8 @@ class Game:
 
             # Dog faces left.
             # Flip the item so it faces with Beowulf.
-            item_image = pygame.transform.flip(
-                item_image,
-                True,
-                False,
-            )
+            # The flipped art is prepared once on collection.
+            item_image = self._carried_item_left_image
 
             # Item extends to the left of the mouth.
             item_rect = item_image.get_rect(
@@ -335,8 +349,11 @@ class Game:
         )
 
     def _draw_group(self, group):
+        viewport = self.screen.get_rect()
         for sprite in group:
             screen_rect = self.camera.apply_rect(sprite.rect)
+            if not viewport.colliderect(screen_rect):
+                continue  # Skip sprites wholly outside the camera viewport.
             # Draw the main sprite.
             self.screen.blit(sprite.image,screen_rect)
 
@@ -352,9 +369,15 @@ class Game:
 
         self.player_equipment = []
 
-        for equipment_id in (self.level.player_equipment):
+        for equipment_id in self.level.player_equipment:
             image, spec = load_equipment_image(equipment_id)
-            self.player_equipment.append((equipment_id,image,spec,))
+            flipped = (
+                pygame.transform.flip(image, True, False)
+                if spec.flip_with_player else image
+            )
+            self.player_equipment.append(
+                (equipment_id, image, flipped, spec)
+            )
 
     def _draw_player_equipment(
         self,
@@ -363,6 +386,7 @@ class Game:
         for (
             equipment_id,
             source_image,
+            flipped_image,
             spec,
         ) in self.player_equipment:
 
@@ -392,17 +416,6 @@ class Game:
                 + player_anchor_local.y,
             )
 
-            ##debug
-            #pygame.draw.circle(
-            #    self.screen,
-            #    "magenta",
-            #    (
-            #        round(player_anchor_screen.x),
-            #        round(player_anchor_screen.y),
-            #    ),
-            #    4,
-            #)
-
             image = source_image
 
             mount_x, mount_y = spec.mount_point
@@ -412,11 +425,7 @@ class Game:
                 self.player.facing_direction < 0
                 and spec.flip_with_player
             ):
-                image = pygame.transform.flip(
-                    source_image,
-                    True,
-                    False,
-                )
+                image = flipped_image
 
                 mount_x = (
                     image.get_width()
@@ -425,19 +434,6 @@ class Game:
                 )
 
             equipment_rect = image.get_rect()
-
-            ##debug
-            #helmet_mount_screen = (
-            #    equipment_rect.left + mount_x,
-            #    equipment_rect.top + mount_y,
-            #)
-
-            #pygame.draw.circle(
-            #    self.screen,
-            #    "cyan",
-            #    helmet_mount_screen,
-            #    3,
-            #)
 
             # Align the helmet's mount point exactly to the
             # dog's current head attachment point.
@@ -458,8 +454,7 @@ class Game:
             )
 
     def render(self):
-        #Update below to be level-dependent
-        self.background_renderer.draw(self.screen,self.camera.offset.x)
+        self.background_renderer.draw(self.screen, self.camera.offset.x)
         self._draw_group(self.level.platforms)
         self._draw_group(self.level.safe_zones)
         self._draw_group(self.level.collectibles)
@@ -490,13 +485,11 @@ class Game:
             )
         
         if self.faint_time_remaining > 0.0:
-            overlay = pygame.Surface(self.screen.get_size(),pygame.SRCALPHA)
-            overlay.fill((0, 0, 0, 130))
-            self.screen.blit(overlay,(0, 0),)
-            font = pygame.font.Font(None,64)
-            text = font.render("Beowulf fainted!",True,"white")
-            text_rect = text.get_rect(center=self.screen.get_rect().center)
-            self.screen.blit(text,text_rect)
+            self.screen.blit(self._faint_overlay, (0, 0))
+            text_rect = self._faint_text.get_rect(
+                center=self.screen.get_rect().center
+            )
+            self.screen.blit(self._faint_text, text_rect)
 
         pygame.display.flip()
 
@@ -514,7 +507,6 @@ class Game:
 
             return GameEvent.NONE
 
-        #dt = self.clock.tick(SCREEN.fps) / 1000.0
         intent = gather_input(events)
 
         if intent.pause_requested:
@@ -545,13 +537,7 @@ class Game:
                 jump_pressed=False,
             )
 
-            # Stop existing horizontal momentum.
-            # Gravity and vertical collisions remain active.
-            #velocity = pygame.Vector2(
-            #    self.player.get_velocity()
-            #)
-            #velocity.x = 0.0
-            #self.player.set_velocity(velocity)
+            # Gravity and collision resolution continue as normal.
 
         update_player(
             player=self.player,

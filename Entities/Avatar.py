@@ -93,7 +93,11 @@ class InGameObject(pygame.sprite.Sprite):
                     "Geometry.image must be a pygame.Surface or None."
                 )
 
-            return pygame.transform.smoothscale(
+            # These are pixel-art assets: avoid smoothing sharp edges.
+            # Many factory images already have the requested dimensions.
+            if self.geometry.image.get_size() == (width, height):
+                return self.geometry.image.copy()
+            return pygame.transform.scale(
                 self.geometry.image,
                 (width, height),
             )
@@ -173,6 +177,19 @@ class InGameObject(pygame.sprite.Sprite):
         self.position = pygame.Vector2(position)
         self.sync_sprite()
         return self.position
+
+    def align_visual_bottom(self, surface_y):
+        """Place the current sprite canvas on a horizontal world surface.
+
+        Animated sprites can be much larger than their logical geometry.
+        This aligns the *rendered rect*, rather than guessing an offset
+        from the original collision body's height. Call this after the
+        initial animation frame is selected.
+        """
+        dy = float(surface_y) - self.rect.bottom
+        if dy:
+            self.set_position((self.position.x, self.position.y + dy))
+        return self
 
     def get_bottom(self):
         return self.position.y + self.avatar_extent.y

@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 INTERMISSION_DIR = PROJECT_ROOT / "Image" / "Intermissions"
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=3)
 def load_intermission_image(filename: str) -> pygame.Surface:
     """
     Load a photograph once and cache the original Surface.

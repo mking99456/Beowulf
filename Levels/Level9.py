@@ -11,8 +11,7 @@ import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD
 from Entities import object_factory
-from Entities.Bird import Bird
-from Entities.Enemy import HomingEnemy, PatrolEnemy
+from Entities.Enemy import HomingEnemy, PatrolEnemy, AmericanGooseGuardian
 from Levels.Level import Level, PlayerSpawn
 
 
@@ -30,18 +29,17 @@ def build_level() -> Level:
     enemies = pygame.sprite.Group()
 
     # First decision: approach a dangerous guardian or bark from safety.
-    collectibles.add(
-        object_factory.make_chicken_wing(
-            name="Midnight Chicken Wing",
-            position=(620, ground_y - 45),
-        )
+    wing = object_factory.make_chicken_wing(
+        name="Midnight Chicken Wing",
+        position=(620, ground_y - 40),  # Wing rests on ground.
     )
+    collectibles.add(wing)
     creatures.add(
-        Bird(
-            name="Angry Night Bird",
-            position=(634, ground_y - 73),
-            guard_radius=95.0,
-            dangerous_until_scared=True,
+        AmericanGooseGuardian(
+            name="Midnight American Goose Guardian",
+            position=(648, ground_y - 42),
+            guarded_item=wing,
+            facing_direction=-1,
             flee_speed=360.0,
         )
     )
@@ -50,6 +48,7 @@ def build_level() -> Level:
     enemies.add(
         HomingEnemy(
             name="Scareable Night Chaser",
+            species="american",
             position=(1380, ground_y - 118),
             speed=305.0,
             detection_radius=490.0,
@@ -74,9 +73,10 @@ def build_level() -> Level:
     enemies.add(
         PatrolEnemy(
             name="Night Bridge Patrol",
+            species="canada",
             position=(1915, bridge_y - 42),
             patrol_min_x=1800,
-            patrol_max_x=2110,
+            patrol_max_x=2095,  # Full goose remains on bridge.
             speed=195.0,
             direction=-1,
         )
@@ -94,6 +94,7 @@ def build_level() -> Level:
     enemies.add(
         HomingEnemy(
             name="Unstoppable Night Chaser",
+            species="canada",
             position=(2710, ground_y - 92),
             speed=395.0,
             detection_radius=620.0,

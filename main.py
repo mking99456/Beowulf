@@ -11,6 +11,9 @@ logger = logging.getLogger(__name__)
 
 def main():
     pygame.init()
+    # Configure logging before constructing Application, so startup messages
+    # also reach the log file.
+    configure_logging(log_level=logging.DEBUG)
 
     screen = pygame.display.set_mode(
         (SCREEN.width, SCREEN.height)
@@ -25,9 +28,6 @@ def main():
     )
 
     logger.info("Pygame version: %s", pygame.version.ver)
-    configure_logging(
-        log_level=logging.DEBUG,
-    )
 
     try:
         logger.info("Starting Beowulf")

@@ -4,11 +4,14 @@ import pygame
 
 from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
-from Entities.object_factory import *
-from Entities.Bird import Bird
+from Entities import object_factory
+from Config.config import SCREEN, WORLD
+from Entities.Bird import Bluebird
 
 
 def build_level() -> Level:
+    ground_y = SCREEN.height - WORLD.ground_height
+    upper_platform_y = 400
     platforms = pygame.sprite.Group()
     collectibles = pygame.sprite.Group()
     safe_zones = pygame.sprite.Group()
@@ -37,7 +40,7 @@ def build_level() -> Level:
     platforms.add(
         InGameObject(
             name="Platform2",
-            position=(700, 400),
+            position=(700, upper_platform_y),
             geometry=Geometry(
                 shape_type="rectangle",
                 width=250,
@@ -54,9 +57,9 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     collectibles.add(
-        make_chicken_wing(
+        object_factory.make_chicken_wing(
             name="Chicken Wing",
-            position=(800, 300),
+            position=(800, upper_platform_y - 40),  # On the platform.
         )
     )
 
@@ -65,16 +68,11 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     safe_zones.add(
-        InGameObject(
-            name="DogHouse",
-            position=(1050, 500),
-            geometry=Geometry(
-                shape_type="rectangle",
-                width=100,
-                height=100,
-                color="green",
-            ),
-            kind="safe_zone",
+        object_factory.make_safe_zone(
+            name="Goodie Sack",
+            position=(1050, ground_y - 100),  # Rest on the ground.
+            width=100,
+            height=100,
         )
     )
 
@@ -85,7 +83,7 @@ def build_level() -> Level:
     hazards.add(
         InGameObject(
             name="MudPit",
-            position=(575, 600),
+            position=(575, ground_y - 40),
             geometry=Geometry(
                 shape_type="rectangle",
                 width=100,
@@ -101,12 +99,14 @@ def build_level() -> Level:
     # ---------------------------------------------------------
     creatures = pygame.sprite.Group()
 
-    creatures.add(
-        Bird(
-            name="Backyard Bird",
-            position=(815, 315),
-        )
+    bluebird = Bluebird(
+        name="Backyard Bluebird",
+        position=(815, upper_platform_y - 35),
     )
+    # Match the *animated* bird's feet to the platform, not its 30x25
+    # logical body (which is smaller than the 40x44 artwork).
+    bluebird.align_visual_bottom(upper_platform_y)
+    creatures.add(bluebird)
 
     return Level(
         level_id = "Level2",
@@ -125,6 +125,7 @@ def build_level() -> Level:
         creatures=creatures,
         required_deliveries=1,
         next_level_id = "Level3",
-        transition_images=("Happy.JPEG",),
+        # Happy.JPEG is not present in this snapshot; use an existing photo.
+        transition_images=("IMG_8958.JPG",),
         transition_caption="Level Complete!",
     )

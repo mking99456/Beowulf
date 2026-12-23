@@ -3,6 +3,8 @@
 import pygame
 
 from Entities.Avatar import InGameObject, Geometry
+from Entities.bird_art import bluebird_stand_art, bluebird_fly_art
+from Utilities.animation import AnimationClip, AnimationController
 
 
 class Bird(InGameObject):
@@ -104,3 +106,77 @@ class Bird(InGameObject):
             displacement.length_squared()
             <= self.guard_radius ** 2
         )
+
+class Bluebird(Bird):
+    """Harmless bluebird: stand (panel 1), fly away (panels 2–5)."""
+
+    def __init__(
+        self,
+        name,
+        position,
+        flee_speed=250.0,
+        flee_duration=2.0,
+        guard_radius=60.0,
+    ):
+        super().__init__(
+            name=name,
+            position=position,
+            flee_speed=flee_speed,
+            flee_duration=flee_duration,
+            guard_radius=guard_radius,
+            dangerous_until_scared=False,
+        )
+        self._stand_art = bluebird_stand_art()
+        self._fly_art = bluebird_fly_art()
+        self.facing_direction = 1
+        self._visual_key = None
+        self.animator = AnimationController()
+        self.animator.add(
+            "stand",
+            AnimationClip(list(self._stand_art[0]), fps=1.0, loop=True),
+        )
+        self.animator.add(
+            "fly",
+            AnimationClip(list(self._fly_art[0]), fps=8.0, loop=True),
+        )
+        self.animator.play("stand")
+        self._set_animation_frame()
+
+    def sync_sprite(self):
+        """Keep the visual bird centered on its original 30x25 body."""
+        center = (
+            round(self.position.x + self.avatar_extent.x / 2),
+            round(self.position.y + self.avatar_extent.y / 2),
+        )
+        self.rect = self.image.get_rect(center=center)
+
+    def _set_animation_frame(self):
+        clip_name = self.animator.current_name
+        frame = self.animator.frame_index
+        direction = 1 if self.facing_direction >= 0 else -1
+        key = (clip_name, frame, direction)
+        if key != self._visual_key:
+            art = self._fly_art if clip_name == "fly" else self._stand_art
+            if direction > 0:
+                self.image = art[0][frame]
+                self.mask = art[2][frame]
+            else:
+                self.image = art[1][frame]
+                self.mask = art[3][frame]
+            self._visual_key = key
+        self.sync_sprite()
+
+    def react_to_bark(self, bark_origin):
+        if self.scared:
+            return
+        super().react_to_bark(bark_origin)
+        self.facing_direction = 1 if self.velocity.x >= 0 else -1
+        self.animator.play("fly", restart=True)
+        self._set_animation_frame()
+
+    def update(self, dt):
+        super().update(dt)
+        self.animator.update(dt)
+        self._set_animation_frame()
+        if self.scared and self.flee_time_remaining <= 0.0:
+            self.kill()

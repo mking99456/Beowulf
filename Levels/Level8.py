@@ -9,7 +9,7 @@ import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD, PhysicsOverrides
 from Entities import object_factory
-from Entities.Bird import Bird
+from Entities.Bird import Bluebird
 from Entities.Enemy import PatrolEnemy, HomingEnemy
 from Levels.Level import Level, PlayerSpawn
 
@@ -54,9 +54,10 @@ def build_level() -> Level:
     enemies.add(
         PatrolEnemy(
             name="Moon Bridge Patrol",
+            species="canada",
             position=(1210, patrol_y - 42),
-            patrol_min_x=1085,
-            patrol_max_x=1460,
+            patrol_min_x=1110,
+            patrol_max_x=1400,  # Keep goose and moon helmet on bridge.
             speed=155.0,
             wear_helmet = True
         )
@@ -86,23 +87,23 @@ def build_level() -> Level:
     collectibles.add(
         object_factory.make_collectible(
             name="Moon Tennis Ball",
-            position=(1950, prize_y - 38),
+            position=(1950, prize_y - 25),  # Ball on prize shelf.
             color="yellow",
         )
     )
-    creatures.add(
-        Bird(
-            name="Moon Bird",
-            position=(1962, prize_y - 73),
-            guard_radius=90.0,
-            dangerous_until_scared=False,
-        )
+    bluebird = Bluebird(
+        name="Moon Bluebird",
+        position=(1962, prize_y - 35),
+        guard_radius=90.0,
     )
+    bluebird.align_visual_bottom(prize_y)
+    creatures.add(bluebird)
 
     # A final bark-sensitive threat, in open terrain after the ledge.
     enemies.add(
         HomingEnemy(
             name="Moon Pursuer",
+            species="american",
             position=(2550, ground_y - 115),
             speed=275.0,
             detection_radius=455.0,

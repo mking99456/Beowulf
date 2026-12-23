@@ -1,3 +1,6 @@
+from pathlib import Path
+from functools import lru_cache
+import pygame
 from Entities.Avatar import InGameObject, Geometry
 from Config.item_assets import load_collectible_image
 
@@ -117,6 +120,19 @@ def make_chicken_wing(
         height=height,
     )
 
+SACK_IMAGE_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "Image"
+    / "Misc"
+    / "SACK.png"
+)
+
+@lru_cache(maxsize=1)
+def load_sack_image():
+    return pygame.image.load(
+        SACK_IMAGE_PATH
+    ).convert_alpha()
+
 def make_safe_zone(
     name,
     position,
@@ -125,6 +141,49 @@ def make_safe_zone(
     height=100,
     color="green",
 ):
+    """
+    Create a delivery zone displayed as a Goodie Sack.
+
+    The artwork preserves its aspect ratio and sits at
+    the bottom of the specified bounding rectangle.
+    """
+
+    source = load_sack_image()
+
+    # Preserve the original image proportions.
+    scale = min(
+        width / source.get_width(),
+        height / source.get_height(),
+    )
+
+    image_size = (
+        max(1, round(source.get_width() * scale)),
+        max(1, round(source.get_height() * scale)),
+    )
+
+    sack = pygame.transform.scale(
+        source,
+        image_size,
+    )
+
+    # Create a transparent image matching the safe zone's
+    # original dimensions.
+    image = pygame.Surface(
+        (width, height),
+        pygame.SRCALPHA,
+    )
+
+    # Position the sack at the bottom-center.
+    image.blit(
+        sack,
+        sack.get_rect(
+            midbottom=(
+                width // 2,
+                height,
+            )
+        ),
+    )
+
     return InGameObject(
         name=name,
         position=position,
@@ -132,7 +191,7 @@ def make_safe_zone(
             shape_type="rectangle",
             width=width,
             height=height,
-            color=color,
+            image=image,
         ),
         kind="safe_zone",
     )

@@ -130,13 +130,13 @@ def _render_virtual_screen(
         ("PAUSE", "ESC"),
     )
     menu = (
-        ("NEW GAME", "ENTER"),
+        ("NAVIGATE", "ARROWS"),
+        ("SELECT", "ENTER"),
         ("CONTINUE", "C"),
         ("OPTIONS", "O"),
         ("SKIP INTRO", "ENTER / SPACE"),
-        ("PAUSE OPTIONS", "O"),
         ("PAUSE -> MENU", "M"),
-        ("BACK", "ESC / BKSP"),
+        ("BACK / RESUME", "ESC / BKSP"),
     )
 
     for px, width, heading, rows in (

@@ -2,6 +2,7 @@
 
 import pygame
 import logging
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +15,7 @@ from Utilities.cutscene import CutscenePlayer
 from Utilities.save_progress import SavedProgress, load_progress, save_progress, save_file_path
 from Utilities.options_screen import draw_options_screen
 
+from Utilities.sprite_menu import SpriteMenu
 from Utilities.animation import (
     AnimationClip,
     AnimationController,
@@ -24,6 +26,7 @@ import random
 from Utilities.screen_art import load_intermission_image, fit_image_to_screen, draw_centered_image
 
 class ApplicationState(Enum):
+    TITLE = auto()
     MENU = auto()
     OPTIONS = auto()
     OPENING_CUTSCENE = auto()
@@ -31,6 +34,7 @@ class ApplicationState(Enum):
     PAUSED = auto()
     LEVEL_COMPLETE = auto()
     GAME_COMPLETE = auto()
+    SOUNDS = auto()
     EXITING = auto()
 
 
@@ -39,7 +43,7 @@ class Application:
         self.screen = screen
         self.clock = clock
 
-        self.state = ApplicationState.MENU
+        self.state = ApplicationState.TITLE
         self.game = None
         self.saved_progress = load_progress()
         self.pending_game = None
@@ -49,25 +53,74 @@ class Application:
         self.level_complete_image = None
         self.level_complete_caption = None
 
-        menu_frames = load_horizontal_spritesheet(
-            "Image/Screens/menuscreen.png",
+        # Original animated title: two 1280x720 panels in a horizontal strip.
+        title_sheet = (
+            Path(__file__).resolve().parent
+            / "Image" / "Screens" / "menuscreen.png"
+        )
+        title_frames = load_horizontal_spritesheet(
+            title_sheet,
             frame_width=1280,
             frame_height=720,
             frame_count=2,
         )
 
-        self.menu_animator = AnimationController()
+        # Scale once; nearest-neighbor maintains the game's pixel-art style.
+        screen_w, screen_h = self.screen.get_size()
+        scale = min(screen_w / 1280, screen_h / 720)
+        title_size = (max(1, round(1280 * scale)),
+                      max(1, round(720 * scale)))
+        if title_size != (1280, 720):
+            title_frames = [
+                pygame.transform.scale(frame, title_size)
+                for frame in title_frames
+            ]
 
-        self.menu_animator.add(
-            "main_menu",
-            AnimationClip(
-                frames=menu_frames,
-                fps=2.0,   # swap every 1 second
-                loop=True,
-            ),
+        self.title_animator = AnimationController()
+        self.title_animator.add(
+            "title",
+            AnimationClip(frames=title_frames, fps=2.0, loop=True),
+        )
+        self.title_animator.play("title")
+
+        # menu buttons: 3 choices x (unhighlighted, highlighted) frames.
+        self.main_menu = SpriteMenu(
+            "menuscreen_buttons.png",
+            option_frames={
+                "new_game": (0, 1),
+                "continue": (2, 3),
+                "back": (4, 5),
+            },
+            neighbors={
+                "new_game": {"up": "back", "down": "continue"},
+                "continue": {"up": "new_game", "down": "back"},
+                "back": {"up": "continue", "down": "new_game"},
+            },
+            initial="new_game",
+            screen_size=self.screen.get_size(),
+            background_color=(216, 160, 105),
         )
 
-        self.menu_animator.play("main_menu")
+        # Pause art: frame 0 = no highlight, frames 1-4 =
+        # Controls, Sounds, Resume, Exit (respectively).
+        self.pause_menu = SpriteMenu(
+            "paused_menu.png",
+            option_frames={
+                "resume": (0, 3),
+                "controls": (0, 1),
+                "sounds": (0, 2),
+                "exit": (0, 4),
+            },
+            neighbors={
+                "resume": {"up": "exit", "down": "controls", "left": "controls", "right": "sounds"},
+                "controls": {"up": "resume", "down": "exit", "left": "sounds", "right": "sounds"},
+                "sounds": {"up": "resume", "down": "exit", "left": "controls", "right": "controls"},
+                "exit": {"up": "controls", "down": "resume", "left": "controls", "right": "sounds"},
+            },
+            initial="resume",
+            screen_size=self.screen.get_size(),
+            background_color=(56, 56, 60),
+        )
 
     def set_state(self, new_state: ApplicationState):
         if new_state is self.state:
@@ -79,7 +132,16 @@ class Application:
             new_state.name,
         )
 
+        previous = self.state
         self.state = new_state
+
+        if new_state is ApplicationState.TITLE:
+            self.title_animator.play("title", restart=True)
+        elif new_state is ApplicationState.MENU:
+            self.saved_progress = load_progress()
+            self.main_menu.reset("new_game")
+        elif new_state is ApplicationState.PAUSED and previous is ApplicationState.PLAYING:
+            self.pause_menu.reset("resume")
 
     def open_options(self, return_state: ApplicationState):
         """Remember whether Options was opened from MENU or PAUSED."""
@@ -181,7 +243,10 @@ class Application:
                 self.set_state(ApplicationState.EXITING)
                 continue
 
-            if self.state is ApplicationState.MENU:
+            if self.state is ApplicationState.TITLE:
+                self._update_title(dt, events)
+
+            elif self.state is ApplicationState.MENU:
                 self._update_menu(dt, events)
 
             elif self.state is ApplicationState.OPTIONS:
@@ -194,7 +259,7 @@ class Application:
                 self._update_playing(dt, events)
 
             elif self.state is ApplicationState.PAUSED:
-                self._update_pause_menu(events)
+                self._update_pause_menu(dt, events)
 
             elif self.state is ApplicationState.LEVEL_COMPLETE:
                 self._update_level_complete_screen(events)
@@ -202,57 +267,98 @@ class Application:
             elif self.state is ApplicationState.GAME_COMPLETE:
                 self._update_game_complete_screen(events)
 
+            elif self.state is ApplicationState.SOUNDS:
+                self._update_sounds(events)
+
+    def _update_title(self, dt, events):
+        """Original animated title; Enter/Space opens the selection menu."""
+        for event in events:
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                self.set_state(ApplicationState.MENU)
+                return
+            if event.key == pygame.K_ESCAPE:
+                self.set_state(ApplicationState.EXITING)
+                return
+
+        self.title_animator.update(dt)
+        self.screen.fill((216, 160, 105))
+        frame = self.title_animator.get_frame()
+        self.screen.blit(
+            frame,
+            frame.get_rect(center=self.screen.get_rect().center),
+        )
+        pygame.display.flip()
+
+    def _continue_available(self):
+        """Continue is selectable only when a usable checkpoint exists."""
+        progress = self.saved_progress
+        if progress is None or progress.game_completed or not progress.next_level_id:
+            return False
+        from pathlib import Path
+        level_path = (
+            Path(__file__).resolve().parent
+            / "Levels"
+            / f"{progress.next_level_id}.py"
+        )
+        return level_path.is_file()
+
+    def _activate_main_menu_option(self):
+        if self.main_menu.selected == "new_game":
+            self.start_new_game()
+        elif self.main_menu.selected == "continue":
+            self.continue_game()
+        elif self.main_menu.selected == "back":
+            self.set_state(ApplicationState.TITLE)
+
     def _update_menu(self, dt, events):
+        self.main_menu.set_enabled("continue", self._continue_available())
+
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
 
-            if event.key == pygame.K_RETURN:
-                self.start_new_game()
-                return
-
-            if event.key == pygame.K_c:
+            if event.key in (pygame.K_UP, pygame.K_DOWN):
+                self.main_menu.handle_arrow(event.key)
+            elif event.key == pygame.K_RETURN:
+                self._activate_main_menu_option()
+                if self.state is not ApplicationState.MENU:
+                    return
+            elif event.key == pygame.K_c:
                 self.continue_game()
-                return
-
-            if event.key == pygame.K_o:
+                if self.state is not ApplicationState.MENU:
+                    return
+            elif event.key == pygame.K_o:
                 self.open_options(ApplicationState.MENU)
                 return
-
-            if event.key == pygame.K_ESCAPE:
-                self.set_state(
-                    ApplicationState.EXITING
-                )
+            elif event.key == pygame.K_ESCAPE:
+                self.set_state(ApplicationState.TITLE)
                 return
 
-        self.menu_animator.update(dt)
+        self.main_menu.update(dt)
+        self.main_menu.draw(self.screen)
 
-        frame = self.menu_animator.get_frame()
-
-        self.screen.blit(
-            frame,
-            (0, 0),
+        # Retain access to the separate Options screen without changing
+        # the hand-drawn 3-choice menu artwork.
+        hint_font = pygame.font.Font(None, 27)
+        hint = hint_font.render(
+            "UP/DOWN: CHOOSE   ENTER: SELECT   O: OPTIONS", False, "white"
         )
+        hint_rect = hint.get_rect(bottomright=(
+            self.screen.get_width() - 16, self.screen.get_height() - 13
+        ))
+        pygame.draw.rect(self.screen, (12, 12, 13), hint_rect.inflate(14, 10))
+        self.screen.blit(hint, hint_rect)
 
-        if self.saved_progress and not self.saved_progress.game_completed:
-            font = pygame.font.Font(None, 32)
-            text = font.render(
-                f"Press C to continue {self.saved_progress.next_level_id}",
-                True, "white",
-            )
-            backing = text.get_rect(bottomleft=(16, self.screen.get_height() - 14)).inflate(20, 10)
-            pygame.draw.rect(self.screen, "black", backing)
-            self.screen.blit(text, text.get_rect(center=backing.center))
-
-        # Menu artwork already contains Enter; overlay only new controls.
-        hint_font = pygame.font.Font(None, 30)
-        options_hint = hint_font.render("O  Options / Controls", True, "white")
-        hint_rect = options_hint.get_rect(
-            bottomright=(self.screen.get_width() - 20, self.screen.get_height() - 14)
-        )
-        backing = hint_rect.inflate(22, 12)
-        pygame.draw.rect(self.screen, "black", backing, border_radius=5)
-        self.screen.blit(options_hint, hint_rect)
+        if self._continue_available():
+            status_text = f"Continue: {self.saved_progress.next_level_id}"
+        else:
+            status_text = "Continue unlocks after completing a level"
+        status = hint_font.render(status_text, False, "white")
+        status_rect = status.get_rect(bottomleft=(16, self.screen.get_height() - 13))
+        pygame.draw.rect(self.screen, (12, 12, 13), status_rect.inflate(14, 10))
+        self.screen.blit(status, status_rect)
 
         pygame.display.flip()
 
@@ -276,30 +382,68 @@ class Application:
 
         self.game.render()
 
-    def _update_pause_menu(self, events):
+    def _activate_pause_menu_option(self):
+        selected = self.pause_menu.selected
+        if selected == "resume":
+            self.set_state(ApplicationState.PLAYING)
+        elif selected == "controls":
+            self.open_options(ApplicationState.PAUSED)
+        elif selected == "sounds":
+            self.set_state(ApplicationState.SOUNDS)
+        elif selected == "exit":
+            # Return to the main menu; autosaved progress remains intact.
+            self.game = None
+            self.set_state(ApplicationState.MENU)
+
+    def _update_pause_menu(self, dt, events):
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
 
-            if event.key == pygame.K_ESCAPE:
+            if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
+                self.pause_menu.handle_arrow(event.key)
+            elif event.key == pygame.K_RETURN:
+                self._activate_pause_menu_option()
+                if self.state is not ApplicationState.PAUSED:
+                    return
+            elif event.key == pygame.K_ESCAPE:
                 self.set_state(ApplicationState.PLAYING)
                 return
-
-            if event.key == pygame.K_m:
+            elif event.key == pygame.K_m:
                 self.game = None
                 self.set_state(ApplicationState.MENU)
                 return
-
-            if event.key == pygame.K_o:
+            elif event.key == pygame.K_o:
+                self.pause_menu.select("controls")
                 self.open_options(ApplicationState.PAUSED)
+                return
+            elif event.key == pygame.K_s:
+                self.pause_menu.select("sounds")
+                self.set_state(ApplicationState.SOUNDS)
+                return
+
+        self.pause_menu.update(dt)
+        self.pause_menu.draw(self.screen)
+        pygame.display.flip()
+
+    def _update_sounds(self, events):
+        """Temporary destination for the Sounds menu button.
+
+        A dedicated audio system is not implemented yet; do not show
+        nonfunctional mute/volume controls.
+        """
+        for event in events:
+            if event.type == pygame.KEYDOWN and event.key in (
+                pygame.K_ESCAPE, pygame.K_BACKSPACE, pygame.K_RETURN
+            ):
+                self.set_state(ApplicationState.PAUSED)
                 return
 
         self._draw_centered_screen(
-            "Paused",
+            "Sounds",
             (
-                "Press Escape to resume",
-                "Press O for options and controls",
-                "Press M for the main menu",
+                "Music and sound effects are coming later.",
+                "Press Enter or Escape to return to Pause.",
             ),
         )
 

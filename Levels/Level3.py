@@ -7,6 +7,7 @@ from Entities.Avatar import InGameObject, Geometry
 from Config.config import PhysicsOverrides
 from Entities.Enemy import PatrolEnemy
 from Config.config import SCREEN, WORLD
+from Entities import object_factory
 
 def build_level() -> Level:
     platforms = pygame.sprite.Group()
@@ -52,16 +53,11 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     safe_zones.add(
-        InGameObject(
-            name="DogHouse",
-            position=(1050, 500),
-            geometry=Geometry(
-                shape_type="rectangle",
-                width=100,
-                height=100,
-                color="green",
-            ),
-            kind="safe_zone",
+        object_factory.make_safe_zone(
+            name="Goodie Sack",
+            position=(1050, 520),
+            width=100,
+            height=100,
         )
     )
 
@@ -75,6 +71,7 @@ def build_level() -> Level:
     enemies.add(
         PatrolEnemy(
             name="Patrol Enemy",
+            species="canada",
             position=(
                 650,
                 ground_y - enemy_height,

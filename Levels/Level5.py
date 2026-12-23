@@ -33,22 +33,23 @@ def build_level() -> Level:
     collectibles.add(
         object_factory.make_collectible(
             name="Far Tennis Ball",
-            position=(2100, 400),
+            position=(2100, 425),  # Rests on platform at y=450.
         )
     )
 
     safe_zones.add(
         object_factory.make_safe_zone(
             name="Far Dog House",
-            position=(2900, 500),
+            position=(2900, 520),
         )
     )
 
     enemies.add(
         HomingEnemy(
             name="Homing Enemy",
+            species="canada",
             position=(1150, 450),
-            speed=500.0,
+            speed=400.0,
             detection_radius=550.0,
             flee_speed=1000.0,
             flee_duration=1.5,

@@ -4,9 +4,13 @@ import pygame
 
 from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
+from Entities import object_factory
+from Config.config import SCREEN, WORLD
 
 
 def build_level() -> Level:
+    ground_y = SCREEN.height - WORLD.ground_height
+    upper_platform_y = 400
     platforms = pygame.sprite.Group()
     collectibles = pygame.sprite.Group()
     safe_zones = pygame.sprite.Group()
@@ -35,7 +39,7 @@ def build_level() -> Level:
     platforms.add(
         InGameObject(
             name="Platform2",
-            position=(700, 400),
+            position=(700, upper_platform_y),
             geometry=Geometry(
                 shape_type="rectangle",
                 width=250,
@@ -54,7 +58,7 @@ def build_level() -> Level:
     collectibles.add(
         InGameObject(
             name="TennisBall",
-            position=(800, 350),
+            position=(800, upper_platform_y - 25),  # Sit on upper platform.
             geometry=Geometry(
                 shape_type="circle",
                 width=25,
@@ -70,16 +74,11 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     safe_zones.add(
-        InGameObject(
-            name="DogHouse",
-            position=(1050, 500),
-            geometry=Geometry(
-                shape_type="rectangle",
-                width=100,
-                height=100,
-                color="green",
-            ),
-            kind="safe_zone",
+        object_factory.make_safe_zone(
+            name="Goodie Sack",
+            position=(1050, ground_y - 100),
+            width=100,
+            height=100,
         )
     )
 
@@ -90,7 +89,7 @@ def build_level() -> Level:
     hazards.add(
         InGameObject(
             name="MudPit",
-            position=(575, 600),
+            position=(575, ground_y - 40),
             geometry=Geometry(
                 shape_type="rectangle",
                 width=100,

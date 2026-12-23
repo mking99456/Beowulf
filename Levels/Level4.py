@@ -49,7 +49,7 @@ def build_level() -> Level:
     collectibles.add(
         InGameObject(
             name="TennisBall",
-            position=(300, 450),
+            position=(300, 400),  # On the platform at y=550.
             geometry=Geometry(
                 shape_type="circle",
                 width=25,
@@ -61,16 +61,11 @@ def build_level() -> Level:
     )
 
     safe_zones.add(
-        InGameObject(
-            name="DogHouse",
-            position=(1050, 500),
-            geometry=Geometry(
-                shape_type="rectangle",
-                width=100,
-                height=100,
-                color="green",
-            ),
-            kind="safe_zone",
+        object_factory.make_safe_zone(
+            name="Goodie Sack",
+            position=(1050, 520),
+            width=100,
+            height=100,
         )
     )
 

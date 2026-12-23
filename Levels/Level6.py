@@ -5,8 +5,7 @@ import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD
 from Entities import object_factory
-from Entities.Bird import Bird
-from Entities.Enemy import HomingEnemy, PatrolEnemy
+from Entities.Enemy import HomingEnemy, PatrolEnemy, AmericanGooseGuardian
 from Levels.Level import Level, PlayerSpawn
 
 
@@ -27,20 +26,19 @@ def build_level() -> Level:
     # 1. The chicken wing, guarded by a bird
     # --------------------------------------------------
 
-    collectibles.add(
-        object_factory.make_chicken_wing(
-            name="Prize Chicken Wing",
-            position=(600, ground_y - 70),
-        )
+    wing = object_factory.make_chicken_wing(
+        name="Prize Chicken Wing",
+        position=(600, ground_y - 40),  # Wing rests on ground.
     )
+    collectibles.add(wing)
 
     creatures.add(
-        Bird(
-            name="Chicken Wing Guardian",
-            position=(608, ground_y - 67),
-            guard_radius=95.0,
+        AmericanGooseGuardian(
+            name="American Goose Wing Guardian",
+            position=(632, ground_y - 42),
+            guarded_item=wing,
+            facing_direction=-1,
             flee_speed=300.0,
-            dangerous_until_scared=True,
         )
     )
 
@@ -66,12 +64,13 @@ def build_level() -> Level:
     enemies.add(
         PatrolEnemy(
             name="Park Patrol",
+            species="canada",
             position=(
                 1240,
                 patrol_platform_y - patrol_enemy_height,
             ),
-            patrol_min_x=1140,
-            patrol_max_x=1450,
+            patrol_min_x=1155,
+            patrol_max_x=1425,  # Full 100px goose stays on walkway.
             speed=175.0,
             direction=-1,
         )
@@ -108,6 +107,7 @@ def build_level() -> Level:
     enemies.add(
         HomingEnemy(
             name="Park Pursuer",
+            species="american",
             position=(2360, ground_y - 175),
             speed=320.0,
             detection_radius=560.0,

@@ -11,8 +11,8 @@ import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD
 from Entities import object_factory
-from Entities.Bird import Bird
-from Entities.Enemy import PatrolEnemy
+from Entities.Bird import Bluebird
+from Entities.Enemy import PatrolEnemy, AmericanGooseGuardian
 from Levels.Level import Level, PlayerSpawn
 
 
@@ -44,22 +44,22 @@ def build_level() -> Level:
     collectibles.add(
         object_factory.make_collectible(
             name="Left Tennis Ball",
-            position=(540, ground_y - 35),
+            position=(540, ground_y - 25),  # Ball rests on ground.
         )
     )
-    creatures.add(
-        Bird(
-            name="Friendly Ball Guardian",
-            position=(552, ground_y - 72),
-            guard_radius=85.0,
-            dangerous_until_scared=False,
-        )
+    bluebird = Bluebird(
+        name="Friendly Bluebird Guardian",
+        position=(552, ground_y - 35),
+        guard_radius=85.0,
     )
+    bluebird.align_visual_bottom(ground_y)
+    creatures.add(bluebird)
 
     # Right route: a patroller at ground level, followed by a mud crossing.
     enemies.add(
         PatrolEnemy(
             name="Right Path Patrol",
+            species="canada",
             position=(1620, ground_y - 42),
             patrol_min_x=1490,
             patrol_max_x=1770,
@@ -88,18 +88,17 @@ def build_level() -> Level:
     )
 
     # Dangerous bird near the chicken wing. Bark before making contact.
-    collectibles.add(
-        object_factory.make_chicken_wing(
-            name="Right Chicken Wing",
-            position=(2160, ground_y - 45),
-        )
+    wing = object_factory.make_chicken_wing(
+        name="Right Chicken Wing",
+        position=(2160, ground_y - 40),  # Wing rests on ground.
     )
+    collectibles.add(wing)
     creatures.add(
-        Bird(
-            name="Dangerous Wing Guardian",
-            position=(2173, ground_y - 72),
-            guard_radius=90.0,
-            dangerous_until_scared=True,
+        AmericanGooseGuardian(
+            name="American Goose Wing Guardian",
+            position=(2190, ground_y - 42),
+            guarded_item=wing,
+            facing_direction=-1,
             flee_speed=310.0,
         )
     )
