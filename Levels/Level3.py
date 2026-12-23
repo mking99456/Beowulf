@@ -117,5 +117,6 @@ def build_level() -> Level:
         transition_images=("IMG_8609.JPG",),
 
         background_id="building",
+        background_offset=(0, -7),  # Road edge aligns with ground_y=620.
         #music_id="backyard_theme",
     )

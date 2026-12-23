@@ -95,6 +95,7 @@ def build_level() -> Level:
         name="Moon Bluebird",
         position=(1962, prize_y - 35),
         guard_radius=90.0,
+        wear_helmet=True,
     )
     bluebird.align_visual_bottom(prize_y)
     creatures.add(bluebird)
@@ -110,6 +111,7 @@ def build_level() -> Level:
             flee_speed=460.0,
             flee_duration=1.5,
             scareable_by_bark=True,
+            wear_helmet=True,
         )
     )
 
@@ -150,6 +152,8 @@ def build_level() -> Level:
         required_deliveries=1,
         next_level_id="Level9",
         background_id="moon",
+        background_scroll_factor=0.08,
+        background_offset=(45, -12),
         player_equipment=("moon_helmet",),
         transition_images=("IMG_8628.JPG", "IMG_8720.JPG"),
         transition_caption="One small step for Beowulf...",

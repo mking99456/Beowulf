@@ -149,6 +149,9 @@ def build_level() -> Level:
         creatures=creatures,
         enemies=enemies,
         required_deliveries=1,
-        next_level_id=None,
+        next_level_id="Level10",
+        transition_images=("IMG_8700.JPG", "IMG_6499.JPG"),
+        transition_caption="The adventure continues across town!",
         background_id="night",
+        background_scroll_factor=0.08,
     )

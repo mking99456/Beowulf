@@ -377,6 +377,8 @@ class Application:
 
         elif result is GameEvent.GAME_COMPLETE:
             self._record_level_completion()
+            # Final levels can use the same Beowulf photo library.
+            self._prepare_level_complete_screen()
             self.set_state(ApplicationState.GAME_COMPLETE)
             return
 
@@ -622,13 +624,42 @@ class Application:
                 self.set_state(ApplicationState.EXITING)
                 return
 
-        self._draw_centered_screen(
-            "Adventure Complete!",
-            (
-                "Press Enter for the main menu",
-                "Press Escape to quit",
-            ),
+        if self.level_complete_image is not None:
+            self._draw_game_complete_photo_screen()
+        else:
+            self._draw_centered_screen(
+                "Adventure Complete!",
+                (
+                    "Press Enter for the main menu",
+                    "Press Escape to quit",
+                ),
+            )
+
+    def _draw_game_complete_photo_screen(self):
+        """Final Beowulf photograph with a single end-screen render."""
+        self.screen.fill("black")
+        draw_centered_image(self.screen, self.level_complete_image)
+
+        width, height = self.screen.get_size()
+        banner_height = min(160, height)
+        banner = pygame.Surface((width, banner_height), pygame.SRCALPHA)
+        banner.fill((0, 0, 0, 175))
+        self.screen.blit(banner, (0, height - banner_height))
+
+        title = pygame.font.Font(None, 56).render(
+            "Adventure Complete!", True, "white"
         )
+        self.screen.blit(title, title.get_rect(center=(width // 2, height - banner_height + 37)))
+
+        caption = self.level_complete_caption or "Beowulf made it home!"
+        subtitle = pygame.font.Font(None, 29).render(caption, True, "white")
+        self.screen.blit(subtitle, subtitle.get_rect(center=(width // 2, height - banner_height + 82)))
+
+        prompt = pygame.font.Font(None, 28).render(
+            "Enter: Main menu    Esc: Quit", True, "white"
+        )
+        self.screen.blit(prompt, prompt.get_rect(center=(width // 2, height - 25)))
+        pygame.display.flip()
 
     def _draw_centered_screen(
         self,

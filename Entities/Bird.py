@@ -1,10 +1,32 @@
 # Entities/Bird.py
 
 import pygame
+from functools import lru_cache
 
+from Config.item_assets import load_equipment_image
 from Entities.Avatar import InGameObject, Geometry
 from Entities.bird_art import bluebird_stand_art, bluebird_fly_art
 from Utilities.animation import AnimationClip, AnimationController
+
+
+# Helmet positions are measured on the normalized bluebird frames:
+# standing 40x44; flying 42x38.
+BLUEBIRD_HELMET_SIZE = (29, 23)
+BLUEBIRD_HELMET_MOUNT = (14, 16)
+BLUEBIRD_STAND_HEAD = (30, 8)
+BLUEBIRD_FLY_HEAD_POINTS = [(21, 6)] * 4
+
+
+@lru_cache(maxsize=1)
+def _load_bluebird_helmet():
+    """Trim transparent margins before scaling for the smaller bluebird."""
+    source, _ = load_equipment_image("moon_helmet")
+    opaque = source.get_bounding_rect(min_alpha=1)
+    rotated = pygame.transform.rotate(source.subsurface(opaque),90)
+    right = pygame.transform.scale(
+        rotated, BLUEBIRD_HELMET_SIZE
+    )
+    return (right, pygame.transform.flip(right, True, False))
 
 
 class Bird(InGameObject):
@@ -117,6 +139,7 @@ class Bluebird(Bird):
         flee_speed=250.0,
         flee_duration=2.0,
         guard_radius=60.0,
+        wear_helmet=False,
     ):
         super().__init__(
             name=name,
@@ -128,6 +151,10 @@ class Bluebird(Bird):
         )
         self._stand_art = bluebird_stand_art()
         self._fly_art = bluebird_fly_art()
+        self.wear_helmet = bool(wear_helmet)
+        self._helmet_images = (
+            _load_bluebird_helmet() if self.wear_helmet else None
+        )
         self.facing_direction = 1
         self._visual_key = None
         self.animator = AnimationController()
@@ -165,6 +192,33 @@ class Bluebird(Bird):
                 self.mask = art[3][frame]
             self._visual_key = key
         self.sync_sprite()
+
+    def draw_overlay(self, screen, screen_rect):
+        """Render the helmet on the standing or departing bluebird."""
+        if self._helmet_images is None:
+            return
+
+        facing_right = self.facing_direction >= 0
+        helmet = self._helmet_images[0 if facing_right else 1]
+        if self.animator.current_name == "fly":
+            head_x, head_y = BLUEBIRD_FLY_HEAD_POINTS[
+                self.animator.frame_index
+            ]
+        else:
+            head_x, head_y = BLUEBIRD_STAND_HEAD
+
+        mount_x, mount_y = BLUEBIRD_HELMET_MOUNT
+        if not facing_right:
+            head_x = self.image.get_width() - 1 - head_x
+            mount_x = helmet.get_width() - 1 - mount_x
+
+        screen.blit(
+            helmet,
+            (
+                round(screen_rect.left + head_x - mount_x),
+                round(screen_rect.top + head_y - mount_y),
+            ),
+        )
 
     def react_to_bark(self, bark_origin):
         if self.scared:

@@ -69,6 +69,8 @@ class Game:
             background.build_background(
                 self.level.background_id,
                 self.screen.get_size(),
+                scroll_factor=self.level.background_scroll_factor,
+                offset=self.level.background_offset,
             )
         )
 

@@ -160,6 +160,8 @@ def build_level() -> Level:
         next_level_id="Level7",
         #background_id="day",
         background_id="building",
+        background_scroll_factor=0.30,
+        background_offset=(0, -7),
         
 
     )

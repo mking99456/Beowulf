@@ -83,6 +83,12 @@ GOOSE_FLIGHT_HEAD_POINTS = [(56, 10)] * 6
 GOOSE_FLIGHT_HELMET_SIZE = (90, 57)
 GOOSE_FLIGHT_HELMET_MOUNT = (45, 40)
 
+# The two homing frames have different head heights.
+# Coordinates refer to the existing 120 x 73 flying sprite canvas.
+GOOSE_HOME_HEAD_POINTS = [(102, 12), (106, 32)]
+GOOSE_HOME_HELMET_SIZE = (68, 46)
+GOOSE_HOME_HELMET_MOUNT = (34, 29)
+
 
 @lru_cache(maxsize=1)
 def _load_goose_helmet():
@@ -113,6 +119,16 @@ def _load_goose_flight_helmet():
     return (
         pygame.transform.scale(right, GOOSE_FLIGHT_HELMET_SIZE),
         pygame.transform.scale(left, GOOSE_FLIGHT_HELMET_SIZE),
+    )
+
+
+@lru_cache(maxsize=1)
+def _load_homing_goose_helmet():
+    """Prepare smaller, cached helmet overlays for a homing goose."""
+    right, left = _load_goose_helmet()
+    return (
+        pygame.transform.scale(right, GOOSE_HOME_HELMET_SIZE),
+        pygame.transform.scale(left, GOOSE_HOME_HELMET_SIZE),
     )
 
 
@@ -494,6 +510,7 @@ class HomingEnemy(GooseTraits, InGameObject):
         scareable_by_bark=None,
         species=None,
         guarded_item=None,
+        wear_helmet=False,
     ):
         resolved_species = resolve_goose_species(species, scareable_by_bark)
         super().__init__(
@@ -517,6 +534,10 @@ class HomingEnemy(GooseTraits, InGameObject):
         self.scared = False
         self.is_dangerous = True
         self.configure_goose(resolved_species, guarded_item)
+        self.wear_helmet = bool(wear_helmet)
+        self._helmet_images = (
+            _load_homing_goose_helmet() if self.wear_helmet else None
+        )
 
         self._home_art = goose_home_art(self.species.value)
         self._flight_art = (
@@ -575,6 +596,36 @@ class HomingEnemy(GooseTraits, InGameObject):
     def _animate(self, dt):
         self.animator.update(dt)
         self._set_animation_frame()
+
+    def draw_overlay(self, screen, screen_rect):
+        """Draw a moon helmet over the current homing/fleeing goose frame.
+
+        Anchors are relative to the actual visible sprite canvas. This
+        overlay does not change the goose's image, mask, or collision.
+        """
+        if self._helmet_images is None:
+            return
+
+        facing_right = self.facing_direction >= 0
+        helmet = self._helmet_images[0 if facing_right else 1]
+        frame_index = self.animator.frame_index
+        if self.animator.current_name == "fly":
+            head_x, head_y = GOOSE_FLIGHT_HEAD_POINTS[frame_index]
+        else:
+            head_x, head_y = GOOSE_HOME_HEAD_POINTS[frame_index]
+
+        mount_x, mount_y = GOOSE_HOME_HELMET_MOUNT
+        if not facing_right:
+            head_x = self.image.get_width() - 1 - head_x
+            mount_x = helmet.get_width() - 1 - mount_x
+
+        screen.blit(
+            helmet,
+            (
+                round(screen_rect.left + head_x - mount_x),
+                round(screen_rect.top + head_y - mount_y),
+            ),
+        )
 
     def react_to_bark(self, bark_origin):
         if self.scared or not self.scareable_by_bark:
