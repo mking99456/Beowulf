@@ -7,7 +7,7 @@ pursuer pressures the last stretch.  The helmet is enabled via level config.
 
 import pygame
 
-from Config.config import PLAYER, SCREEN, WORLD, PhysicsOverrides
+from Config.config import PLAYER, SCREEN, WORLD, MOON_PHYSICS_OVERRIDES
 from Entities import object_factory
 from Entities.Bird import Bluebird
 from Entities.Enemy import PatrolEnemy, HomingEnemy
@@ -133,16 +133,7 @@ def build_level() -> Level:
             facing_direction=1,
         ),
         world_size=pygame.Vector2(WORLD_WIDTH, SCREEN.height),
-        physics_overrides=PhysicsOverrides(
-            gravity=6.0,
-            jump_velocity=3.4,
-            ground_friction=6.0,
-            air_friction=0.4,
-            move_accel_ground=22.0,
-            move_accel_air=9.0,
-            max_speed=8.0,
-            collision_restitution=0.0,
-        ),
+        physics_overrides=MOON_PHYSICS_OVERRIDES,
         platforms=platforms,
         collectibles=collectibles,
         safe_zones=safe_zones,

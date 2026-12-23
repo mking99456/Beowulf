@@ -15,6 +15,7 @@ from Utilities.cutscene import CutscenePlayer
 from Utilities.save_progress import SavedProgress, load_progress, save_progress, save_file_path
 from Utilities.options_screen import draw_options_screen
 from Utilities.chapter_screen import draw_chapter_screen
+from Utilities.level_label import draw_level_label
 from Config.campaign import CHAPTER_STARTS, next_uncompleted_level, resume_level
 
 from Utilities.sprite_menu import SpriteMenu
@@ -59,6 +60,7 @@ class Application:
 
         self.level_complete_image = None
         self.level_complete_caption = None
+        self.game_complete_image = None
 
         # Original animated title: two 1280x720 panels in a horizontal strip.
         title_sheet = (
@@ -149,6 +151,8 @@ class Application:
             self.main_menu.reset("new_game")
         elif new_state is ApplicationState.PAUSED and previous is ApplicationState.PLAYING:
             self.pause_menu.reset("resume")
+        elif new_state is ApplicationState.GAME_COMPLETE:
+            self._prepare_game_complete_photo()
 
     def open_options(self, return_state: ApplicationState):
         """Remember whether Options was opened from MENU or PAUSED."""
@@ -477,6 +481,12 @@ class Application:
 
         self.pause_menu.update(dt)
         self.pause_menu.draw(self.screen)
+        if self.game is not None:
+            draw_level_label(
+                self.screen,
+                self.game.level.level_id,
+                self.game.level.display_name,
+            )
         pygame.display.flip()
 
     def _update_sounds(self, events):
@@ -680,21 +690,25 @@ class Application:
                 self.set_state(ApplicationState.EXITING)
                 return
 
-        if self.level_complete_image is not None:
-            self._draw_game_complete_photo_screen()
-        else:
-            self._draw_centered_screen(
-                "Adventure Complete!",
-                (
-                    "Press Enter for the main menu",
-                    "Press Escape to quit",
-                ),
+        self._draw_game_complete_photo_screen()
+
+    def _prepare_game_complete_photo(self):
+        """Load the real birthday-hat photograph once on victory."""
+        self.game_complete_image = None
+        filename = "Party_Hat.JPEG"
+        try:
+            source = load_intermission_image(filename)
+            self.game_complete_image = fit_image_to_screen(
+                source, self.screen.get_size()
             )
+        except (FileNotFoundError, pygame.error) as exc:
+            logger.warning("Victory photograph unavailable (%s): %s", filename, exc)
 
     def _draw_game_complete_photo_screen(self):
-        """Final Beowulf photograph with a single end-screen render."""
-        self.screen.fill("black")
-        draw_centered_image(self.screen, self.level_complete_image)
+        """Show the real birthday-hat photograph with the victory caption."""
+        self.screen.fill((35, 25, 26))
+        if self.game_complete_image is not None:
+            draw_centered_image(self.screen, self.game_complete_image)
 
         width, height = self.screen.get_size()
         banner_height = min(160, height)

@@ -3,7 +3,7 @@ import pygame
 
 from Levels.Level import Level, PlayerSpawn
 from Entities.Avatar import InGameObject, Geometry
-from Config.config import PhysicsOverrides
+from Config.config import MOON_PHYSICS_OVERRIDES
 from Entities import object_factory
 
 
@@ -81,16 +81,7 @@ def build_level() -> Level:
             facing_direction=1,
         ),
 
-        physics_overrides=PhysicsOverrides(
-            gravity=6.0,
-            ground_friction=5.0,
-            air_friction=0.2,
-            move_accel_ground=20.0,
-            move_accel_air=15.0,
-            max_speed=10.0,
-            jump_velocity=5.0,
-            collision_restitution=0.4,
-        ),
+        physics_overrides=MOON_PHYSICS_OVERRIDES,
 
         #world_size=pygame.Vector2(1280, 720),
 

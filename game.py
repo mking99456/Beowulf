@@ -15,6 +15,7 @@ import Utilities.background as background
 from enum import Enum, auto
 from Utilities.camera import Camera
 from Entities.Dog import ActionState
+from Utilities.level_label import draw_level_label
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,7 @@ class Game:
     def load_level(self, level_id):
         self.level = load_level(level_id)
         self.current_level_id = level_id
+        self.level_title_time_remaining = 3.5
 
         self.background_renderer = (
             background.build_background(
@@ -486,6 +488,11 @@ class Game:
                 width=2,
             )
         
+        if self.level_title_time_remaining > 0.0:
+            draw_level_label(
+                self.screen, self.level.level_id, self.level.display_name
+            )
+
         if self.faint_time_remaining > 0.0:
             self.screen.blit(self._faint_overlay, (0, 0))
             text_rect = self._faint_text.get_rect(
@@ -496,6 +503,10 @@ class Game:
         pygame.display.flip()
 
     def update(self, dt, events) -> GameEvent:
+        self.level_title_time_remaining = max(
+            0.0, self.level_title_time_remaining - max(0.0, dt)
+        )
+
         # ------------------------------------------
         # Player fainting
         # ------------------------------------------

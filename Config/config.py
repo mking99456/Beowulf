@@ -140,6 +140,20 @@ DEFAULT_PHYSICS_PROFILE = PhysicsProfile(
     enable_vertical_intent=PLAYER.enable_vertical_intent,
 )
 
+# Shared stylized lunar movement profile for every Moon level.
+# Keeping this central prevents different jump and friction values from
+# making the same gravity feel different across levels.
+MOON_PHYSICS_OVERRIDES = PhysicsOverrides(
+    gravity=6.0,
+    jump_velocity=3.4,
+    ground_friction=6.0,
+    air_friction=0.4,
+    move_accel_ground=22.0,
+    move_accel_air=9.0,
+    max_speed=8.0,
+    collision_restitution=0.0,
+)
+
 @dataclass(frozen=True)
 class DebugConfig:
     log_level: int = logging.INFO
