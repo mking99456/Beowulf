@@ -157,11 +157,13 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=1,
-        next_level_id="Level7",
+        next_level_id='Level10',
         #background_id="day",
         background_id="building",
         background_scroll_factor=0.30,
         background_offset=(0, -7),
         
 
+        transition_caption='The white geese scatter, but not every goose is afraid.',
+        transition_images=('IMG_8685.JPG', 'IMG_8958.JPG'),
     )

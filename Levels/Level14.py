@@ -119,5 +119,5 @@ def build_level() -> Level:
         background_id="building", background_scroll_factor=0.12,
         background_offset=(175, -7),
         transition_images=("IMG_9267.JPG", "IMG_6855.JPG"),
-        transition_caption="Beowulf brought the final goodie home!",
+        transition_caption='Beowulf brought the last goodie home. Adventure complete!',
     )

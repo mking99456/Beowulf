@@ -99,9 +99,9 @@ def build_level() -> Level:
         platforms=platforms, hazards=hazards,
         creatures=creatures, enemies=enemies,
         collectibles=collectibles, safe_zones=safe_zones,
-        required_deliveries=1, next_level_id="Level13",
+        required_deliveries=1, next_level_id='Level13',
         # The current 'night' background is procedural and viewport-fixed.
         background_id="night", background_offset=(0, 0),
         transition_images=("IMG_8609.JPG", "IMG_8709.JPG"),
-        transition_caption="Nothing could stop Beowulf tonight!",
+        transition_caption='The streets are darker, but Beowulf keeps going.',
     )

@@ -118,10 +118,10 @@ def build_level() -> Level:
         creatures=creatures,
         enemies=enemies,
         required_deliveries=2,
-        next_level_id="Level8",
+        next_level_id='Level6',
         background_id="building",
         background_scroll_factor=0.60,
         background_offset=(100, -7),
         transition_images=("IMG_8685.JPG", "IMG_8609.JPG"),
-        transition_caption="Two successful deliveries!",
+        transition_caption='Two errands, and the neighborhood is getting crowded.',
     )

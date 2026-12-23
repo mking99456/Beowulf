@@ -124,8 +124,8 @@ def build_level() -> Level:
         enemies=enemies,
         creatures=creatures,
         required_deliveries=1,
-        next_level_id = "Level3",
+        next_level_id = 'Level3',
         # Happy.JPEG is not present in this snapshot; use an existing photo.
         transition_images=("IMG_8958.JPG",),
-        transition_caption="Level Complete!",
+        transition_caption='The bluebirds have a story to tell about a barking dog.',
     )

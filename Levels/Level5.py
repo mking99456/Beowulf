@@ -80,5 +80,7 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=2,
-        next_level_id="Level6",
+        next_level_id='Level4',
+        transition_caption='Exhausted by the chase, Beowulf falls into a peculiar dream.',
+        transition_images=('IMG_8703.JPG', 'IMG_8700.JPG'),
     )

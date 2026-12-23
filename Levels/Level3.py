@@ -113,10 +113,11 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=1,
-        next_level_id="Level4",
+        next_level_id='Level7',
         transition_images=("IMG_8609.JPG",),
 
         background_id="building",
         background_offset=(0, -7),  # Road edge aligns with ground_y=620.
         #music_id="backyard_theme",
+        transition_caption='Beowulf discovers the city is goose territory.',
     )

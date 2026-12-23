@@ -14,6 +14,8 @@ from Entities.player_factory import create_player
 from Utilities.cutscene import CutscenePlayer
 from Utilities.save_progress import SavedProgress, load_progress, save_progress, save_file_path
 from Utilities.options_screen import draw_options_screen
+from Utilities.chapter_screen import draw_chapter_screen
+from Config.campaign import CHAPTER_STARTS, next_uncompleted_level, resume_level
 
 from Utilities.sprite_menu import SpriteMenu
 from Utilities.animation import (
@@ -30,6 +32,7 @@ class ApplicationState(Enum):
     MENU = auto()
     OPTIONS = auto()
     OPENING_CUTSCENE = auto()
+    CHAPTER_ANNOUNCEMENT = auto()
     PLAYING = auto()
     PAUSED = auto()
     LEVEL_COMPLETE = auto()
@@ -48,6 +51,10 @@ class Application:
         self.saved_progress = load_progress()
         self.pending_game = None
         self.cutscene = None
+        self._resumed_from_save = False
+        self._saved_next_level = None
+        self.chapter = None
+        self.chapter_elapsed = 0.0
         self.options_return_state = ApplicationState.MENU
 
         self.level_complete_image = None
@@ -174,7 +181,29 @@ class Application:
         self.cutscene = CutscenePlayer(fps=6.5)
         self.set_state(ApplicationState.OPENING_CUTSCENE)
 
-    def _launch_game(self, level_id, completed_levels=()):
+    def _enter_chapter_or_gameplay(self, level_id):
+        """Only the first level of each act gets a chapter card."""
+        self.chapter = CHAPTER_STARTS.get(level_id)
+        if self.chapter is not None:
+            self.chapter_elapsed = 0.0
+            self.set_state(ApplicationState.CHAPTER_ANNOUNCEMENT)
+        else:
+            self.set_state(ApplicationState.PLAYING)
+
+    def _update_chapter_announcement(self, dt, events):
+        for event in events:
+            if (event.type == pygame.KEYDOWN and
+                    event.key in (pygame.K_RETURN, pygame.K_SPACE)):
+                self.set_state(ApplicationState.PLAYING)
+                return
+        self.chapter_elapsed += max(0.0, dt)
+        if self.chapter_elapsed >= 3.4:
+            self.set_state(ApplicationState.PLAYING)
+            return
+        draw_chapter_screen(self.screen, self.chapter, self.chapter_elapsed)
+        pygame.display.flip()
+
+    def _launch_game(self, level_id, completed_levels=(), *, from_save=False):
         player = create_player()
         self.game = Game(
             screen=self.screen,
@@ -182,22 +211,36 @@ class Application:
             starting_level_id=level_id,
         )
         self.game.completed_levels.update(completed_levels)
+        self._resumed_from_save = from_save
+        self._saved_next_level = None
         self.cutscene = None
         self.pending_game = None
-        self.set_state(ApplicationState.PLAYING)
+        self._enter_chapter_or_gameplay(level_id)
 
     def continue_game(self):
         """Resume from the next uncompleted level, not an in-level snapshot."""
         progress = load_progress()
-        if progress is None or progress.game_completed or not progress.next_level_id:
+        if progress is None:
             return
-        # Saved level IDs are validated on load; also verify the level exists.
+        # Even a previously completed shorter campaign may now have new levels.
+        # Saved IDs are validated on load; also verify the level exists.
         from pathlib import Path
         level_file = Path(__file__).resolve().parent / "Levels" / f"{progress.next_level_id}.py"
         if not level_file.is_file():
             logger.warning("Saved level %s is not installed", progress.next_level_id)
             return
-        self._launch_game(progress.next_level_id, progress.completed_levels)
+        checkpoint = resume_level(progress)
+        if checkpoint is None:
+            return
+        if checkpoint != progress.next_level_id:
+            logger.info(
+                "Campaign reordered: saved checkpoint %s resumes at %s "
+                "(completed levels preserved)",
+                progress.next_level_id, checkpoint,
+            )
+        self._launch_game(
+            checkpoint, progress.completed_levels, from_save=True,
+        )
 
     def _update_opening_cutscene(self, dt, events):
         for event in events:
@@ -219,7 +262,12 @@ class Application:
     def _record_level_completion(self):
         """Save at a level boundary, never during the middle of an encounter."""
         self.game.completed_levels.add(self.game.current_level_id)
-        next_id = self.game.level.next_level_id
+        next_id = (
+            next_uncompleted_level(self.game.completed_levels)
+            if self._resumed_from_save
+            else self.game.level.next_level_id
+        )
+        self._saved_next_level = next_id
         progress = SavedProgress(
             next_level_id=next_id,
             completed_levels=tuple(sorted(self.game.completed_levels)),
@@ -254,6 +302,9 @@ class Application:
 
             elif self.state is ApplicationState.OPENING_CUTSCENE:
                 self._update_opening_cutscene(dt, events)
+
+            elif self.state is ApplicationState.CHAPTER_ANNOUNCEMENT:
+                self._update_chapter_announcement(dt, events)
 
             elif self.state is ApplicationState.PLAYING:
                 self._update_playing(dt, events)
@@ -294,14 +345,10 @@ class Application:
     def _continue_available(self):
         """Continue is selectable only when a usable checkpoint exists."""
         progress = self.saved_progress
-        if progress is None or progress.game_completed or not progress.next_level_id:
+        level_id = resume_level(progress)
+        if level_id is None:
             return False
-        from pathlib import Path
-        level_path = (
-            Path(__file__).resolve().parent
-            / "Levels"
-            / f"{progress.next_level_id}.py"
-        )
+        level_path = Path(__file__).resolve().parent / "Levels" / f"{level_id}.py"
         return level_path.is_file()
 
     def _activate_main_menu_option(self):
@@ -352,7 +399,7 @@ class Application:
         self.screen.blit(hint, hint_rect)
 
         if self._continue_available():
-            status_text = f"Continue: {self.saved_progress.next_level_id}"
+            status_text = f"Continue: {resume_level(self.saved_progress)}"
         else:
             status_text = "Continue unlocks after completing a level"
         status = hint_font.render(status_text, False, "white")
@@ -372,7 +419,11 @@ class Application:
         elif result is GameEvent.LEVEL_COMPLETE:
             self._record_level_completion()
             self._prepare_level_complete_screen()
-            self.set_state(ApplicationState.LEVEL_COMPLETE)
+            # An older save may already contain later completed levels.
+            if self._resumed_from_save and self._saved_next_level is None:
+                self.set_state(ApplicationState.GAME_COMPLETE)
+            else:
+                self.set_state(ApplicationState.LEVEL_COMPLETE)
             return
 
         elif result is GameEvent.GAME_COMPLETE:
@@ -596,16 +647,21 @@ class Application:
                 event.type == pygame.KEYDOWN
                 and event.key == pygame.K_RETURN
             ):
-                self.game.advance_level()
+                # On an old checkpoint, skip levels already completed
+                # in the new story order, without discarding their record.
+                next_id = self._saved_next_level
+                if (self._resumed_from_save and next_id is not None
+                        and next_id != self.game.level.next_level_id):
+                    self.game.completed_levels.add(self.game.current_level_id)
+                    self.game.load_level(next_id)
+                else:
+                    self.game.advance_level()
 
                 # Clear intermission data now that it is over.
                 self.level_complete_image = None
                 self.level_complete_caption = None
 
-                self.set_state(
-                    ApplicationState.PLAYING
-                )
-
+                self._enter_chapter_or_gameplay(self.game.current_level_id)
                 return
 
         self._draw_level_complete_screen()

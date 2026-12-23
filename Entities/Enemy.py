@@ -155,6 +155,8 @@ class PatrolEnemy(GooseTraits, InGameObject):
         stationary=False,
         flee_speed=360.0,
         flee_duration=1.2,
+        flee_upward_bias=0.25,
+        takeoff_delay=0.0,
     ):
         if patrol_min_x >= patrol_max_x:
             raise ValueError(
@@ -190,6 +192,9 @@ class PatrolEnemy(GooseTraits, InGameObject):
         self.flee_duration = float(flee_duration)
         self.flee_time_remaining = 0.0
         self.flee_direction = pygame.Vector2(0, 0)
+        self.flee_upward_bias = float(flee_upward_bias)
+        self.takeoff_delay = max(0.0, float(takeoff_delay))
+        self.takeoff_remaining = 0.0
         self.wear_helmet = bool(wear_helmet)
         self._helmet_images = (
             _load_goose_helmet()
@@ -369,14 +374,18 @@ class PatrolEnemy(GooseTraits, InGameObject):
         self.scared = True
         self.is_dangerous = False
         self.flee_time_remaining = self.flee_duration
+        self.takeoff_remaining = self.takeoff_delay
 
         away_x = 1 if self.rect.centerx >= bark_origin.x else -1
-        self.flee_direction = pygame.Vector2(away_x, -0.25).normalize()
+        # Different positive biases spread a flock across flight angles.
+        self.flee_direction = pygame.Vector2(
+            away_x, -self.flee_upward_bias
+        ).normalize()
         self.direction = away_x
 
-        # A frightened American patroller takes off instead of
-        # continuing its walking animation while airborne.
-        if self._flight_art is not None:
+        # Make every goose harmless as soon as the bark is heard,
+        # even when its takeoff is intentionally delayed.
+        if self._flight_art is not None and self.takeoff_remaining <= 0:
             self.animator.play("fly", restart=True)
             self._set_animation_frame()
         return True
@@ -384,7 +393,21 @@ class PatrolEnemy(GooseTraits, InGameObject):
     def update(self, dt, player=None):
         """Patrol normally; flee and become harmless if frightened."""
         if self.scared:
-            step = min(dt, self.flee_time_remaining)
+            # Small stagger creates a fan-shaped flock takeoff.
+            # Still harmless during the delay.
+            remaining_dt = dt
+            if self.takeoff_remaining > 0.0:
+                wait = min(remaining_dt, self.takeoff_remaining)
+                self.takeoff_remaining -= wait
+                remaining_dt -= wait
+                if self.takeoff_remaining > 0.0:
+                    self.animator.update(wait)
+                    self._set_animation_frame()
+                    return
+                if self._flight_art is not None:
+                    self.animator.play("fly", restart=True)
+
+            step = min(remaining_dt, self.flee_time_remaining)
             self.set_position(
                 self.position + self.flee_direction * self.flee_speed * step
             )

@@ -101,8 +101,10 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=2,
-        next_level_id="Level5",
+        next_level_id='Level11',
 
         background_id="moon",
         player_equipment=("moon_helmet",),
+        transition_caption='The Moon is quieter than the park. For the moment.',
+        transition_images=('IMG_8628.JPG', 'IMG_8720.JPG'),
     )

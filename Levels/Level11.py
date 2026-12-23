@@ -1,20 +1,19 @@
-"""Playtest 11: Lunar Customs.
+"""Act II: Lunar Customs — the two-goose bark window.
 
-Low-gravity one-item traversal. Standing, patrolling, and homing helmeted
-enemies lead to a bluebird-protected ball and the final moon base sack.
-Assumes wear_helmet on Bluebird and HomingEnemy.
+A moon bridge occupied by a Canada goose teaches careful low-gravity jumps.
+At the prize shelf, an American sentry guards the ball while an American
+homing goose approaches. A well-timed bark can scare both in one action.
+Then Beowulf must cross the last crater while carrying the ball.
 """
 
 import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD, PhysicsOverrides
 from Entities import object_factory as objects
-from Entities.Bird import Bluebird
 from Entities.Enemy import HomingEnemy, PatrolEnemy
 from Levels.Level import Level, PlayerSpawn
 
-
-WORLD_WIDTH = 3900
+WORLD_WIDTH = 3950
 
 
 def build_level() -> Level:
@@ -26,79 +25,74 @@ def build_level() -> Level:
     collectibles = pygame.sprite.Group()
     safe_zones = pygame.sprite.Group()
 
-    # SECTION A — A dangerous helmeted American goose stands on a shelf.
-    # Bark scares it away; contact before barking causes fainting.
-    guardian_y = floor - 145
+    # SECTION A — An early, safe approach platform for adjusting to the moon.
     platforms.add(objects.make_platform(
-        name="Lunar Sentry Landing", position=(490, guardian_y),
-        width=480, height=25, color="gray", restitution=0.0,
-    ))
-    enemies.add(PatrolEnemy(
-        name="Helmeted American Sentry", species="american",
-        position=(785, guardian_y - 42),
-        patrol_min_x=785, patrol_max_x=786,
-        speed=0.0, stationary=True, direction=-1,
-        wear_helmet=True, flee_speed=340.0,
+        name="Practice Moon Ledge", position=(370, floor - 125),
+        width=330, height=25, color="gray", restitution=0.0,
     ))
 
-    # SECTION B — Moon crater with a Canada goose patrolling on its bridge.
-    bridge_y = floor - 185
+    # SECTION B — Canada goose on a raised bridge, with a crater beneath.
+    bridge_y = floor - 170
     platforms.add(objects.make_platform(
-        name="Lunar Goose Bridge", position=(1140, bridge_y),
-        width=500, height=25, color="slategray", restitution=0.0,
+        name="Lunar Canada Bridge", position=(1010, bridge_y),
+        width=480, height=25, color="slategray", restitution=0.0,
     ))
     hazards.add(objects.make_hazard(
-        name="Crater One", position=(1280, floor - 50),
-        width=205, height=50, color="darkslategray",
+        name="First Moon Crater", position=(1140, floor - 48),
+        width=205, height=48, color="darkslategray",
     ))
     enemies.add(PatrolEnemy(
-        name="Helmeted Canada Bridge Goose", species="canada",
-        position=(1320, bridge_y - 42),
-        patrol_min_x=1190, patrol_max_x=1540,
-        speed=160.0, wear_helmet=True,
+        name="Helmeted Canada Patrol", species="canada",
+        position=(1220, bridge_y - 42),
+        patrol_min_x=1065, patrol_max_x=1390,
+        speed=160.0, wear_helmet=True, direction=-1,
     ))
-    # SECTION C — Bluebird guards the only collectible on a shelf.
-    prize_y = floor - 165
+
+    # SECTION C — Bark timing: sentry holds the prize while a white goose
+    # moves toward Beowulf. The bark radius is 250 px in the current game.
+    shelf_y = floor - 155
     platforms.add(objects.make_platform(
-        name="Bluebird Observation Shelf", position=(2110, prize_y),
+        name="Customs Prize Shelf", position=(2000, shelf_y),
         width=470, height=25, color="gray", restitution=0.0,
     ))
-    ball = objects.make_collectible(
-        name="Moon Explorer's Ball", position=(2370, prize_y - 25),
+    prize = objects.make_collectible(
+        name="Moon Customs Ball", position=(2210, shelf_y - 25),
     )
-    collectibles.add(ball)
-    bird = Bluebird(
-        name="Helmeted Moon Bluebird", position=(2390, prize_y - 35),
-        guard_radius=100.0, wear_helmet=True,
-    )
-    bird.align_visual_bottom(prize_y)
-    creatures.add(bird)
-
-    # SECTION D — Bark-sensitive airborne American goose behind the shelf.
+    collectibles.add(prize)
+    enemies.add(PatrolEnemy(
+        name="Helmeted Customs Guardian", species="american",
+        position=(2285, shelf_y - 42),
+        patrol_min_x=2285, patrol_max_x=2286,
+        speed=0, stationary=True, direction=-1,
+        guarded_item=prize, wear_helmet=True,
+        flee_speed=365.0, flee_upward_bias=0.6,
+    ))
     enemies.add(HomingEnemy(
-        name="Helmeted Lunar Pursuer", species="american",
-        position=(3070, floor - 130),
-        speed=300.0, detection_radius=500.0,
-        flee_speed=550.0, flee_duration=1.5,
+        name="Helmeted Customs Interceptor", species="american",
+        position=(2540, shelf_y - 115),
+        speed=290.0, detection_radius=530.0,
+        flee_speed=530.0, flee_duration=1.5,
         wear_helmet=True,
     ))
+
+    # SECTION D — A final crater immediately after the confrontation.
     hazards.add(objects.make_hazard(
-        name="Final Moon Crater", position=(3350, floor - 45),
+        name="Customs Exit Crater", position=(3340, floor - 45),
         width=175, height=45, color="darkslategray",
     ))
     platforms.add(objects.make_platform(
-        name="Crater Leap Ledge", position=(3310, floor - 145),
-        width=265, height=25, color="slategray", restitution=0.0,
+        name="Moon Escape Ledge", position=(3295, floor - 140),
+        width=275, height=25, color="slategray", restitution=0.0,
     ))
     safe_zones.add(objects.make_safe_zone(
-        name="Moon Base Sack", position=(3650, floor - 100),
+        name="Moon Customs Sack", position=(3690, floor - 100),
         width=125, height=100,
     ))
 
     return Level(
-        level_id="Level11", display_name="Lunar Customs",
+        level_id="Level11", display_name="Lunar Customs: The Double Bark",
         player_spawn=PlayerSpawn(
-            position=pygame.Vector2(130, floor - PLAYER.height),
+            position=pygame.Vector2(125, floor - PLAYER.height),
             facing_direction=1,
         ),
         world_size=pygame.Vector2(WORLD_WIDTH, SCREEN.height),
@@ -111,10 +105,10 @@ def build_level() -> Level:
         platforms=platforms, hazards=hazards,
         creatures=creatures, enemies=enemies,
         collectibles=collectibles, safe_zones=safe_zones,
-        required_deliveries=1, next_level_id="Level12",
+        required_deliveries=1, next_level_id="Level8",
         background_id="moon", background_scroll_factor=0.06,
         background_offset=(65, -12),
         player_equipment=("moon_helmet",),
         transition_images=("IMG_8628.JPG", "IMG_8720.JPG"),
-        transition_caption="Moon customs cleared!",
+        transition_caption="A single bark can clear the lunar landing—if timed well.",
     )

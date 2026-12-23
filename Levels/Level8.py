@@ -150,11 +150,11 @@ def build_level() -> Level:
         creatures=creatures,
         enemies=enemies,
         required_deliveries=1,
-        next_level_id="Level9",
+        next_level_id='Level9',
         background_id="moon",
         background_scroll_factor=0.08,
         background_offset=(45, -12),
         player_equipment=("moon_helmet",),
         transition_images=("IMG_8628.JPG", "IMG_8720.JPG"),
-        transition_caption="One small step for Beowulf...",
+        transition_caption='Beowulf wakes to find the adventure is not over.',
     )

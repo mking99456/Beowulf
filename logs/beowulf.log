@@ -18512,3 +18512,451 @@ AttributeError: 'Dog' object has no attribute 'is_carrying'
 2026-12-22 22:52:18 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
 2026-12-22 22:52:21 | INFO     | application | Application state: GAME_COMPLETE -> EXITING
 2026-12-22 22:52:21 | INFO     | __main__ | Closing The Adventures of Beowulf
+2026-12-22 23:12:43 | INFO     | Utilities.logging_config | Logging initialized: /home/matt/Documents/Coding/Beowulf/logs/beowulf.log
+2026-12-22 23:12:43 | INFO     | __main__ | Pygame version: 2.6.1
+2026-12-22 23:12:43 | INFO     | __main__ | Starting Beowulf
+2026-12-22 23:12:44 | INFO     | application | Application state: TITLE -> MENU
+2026-12-22 23:12:46 | INFO     | application | Application state: MENU -> OPENING_CUTSCENE
+2026-12-22 23:12:47 | INFO     | game | Loading level Level1 The Backyard
+2026-12-22 23:12:47 | INFO     | application | Application state: OPENING_CUTSCENE -> CHAPTER_ANNOUNCEMENT
+2026-12-22 23:12:50 | INFO     | application | Application state: CHAPTER_ANNOUNCEMENT -> PLAYING
+2026-12-22 23:12:52 | INFO     | game | Collected: TennisBall
+2026-12-22 23:12:52 | INFO     | game | Delivered TennisBall to Goodie Sack. Deliveries: 1/1
+2026-12-22 23:12:52 | INFO     | application | Saved progress at level Level1 -> Level2
+2026-12-22 23:12:52 | INFO     | application | Level completion image selected: IMG_8709.JPG
+2026-12-22 23:12:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:12:56 | INFO     | game | Completing level Level1 The Backyard
+2026-12-22 23:12:56 | INFO     | game | Loading level Level2 The Backyard 2
+2026-12-22 23:12:56 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:12:57 | INFO     | game | Beowulf barked
+2026-12-22 23:12:57 | INFO     | game | Bark affected creature: Backyard Bluebird
+2026-12-22 23:12:57 | INFO     | game | Collected: Chicken Wing
+2026-12-22 23:12:58 | INFO     | game | Delivered Chicken Wing to Goodie Sack. Deliveries: 1/1
+2026-12-22 23:12:58 | INFO     | application | Saved progress at level Level2 -> Level3
+2026-12-22 23:12:58 | INFO     | application | Level completion image selected: IMG_8958.JPG
+2026-12-22 23:12:58 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:13:00 | INFO     | game | Completing level Level2 The Backyard 2
+2026-12-22 23:13:00 | INFO     | game | Loading level Level3 The Backyard 3
+2026-12-22 23:13:00 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:13:02 | INFO     | game | Collected: TennisBall
+2026-12-22 23:13:02 | INFO     | game | Delivered TennisBall to Goodie Sack. Deliveries: 1/1
+2026-12-22 23:13:02 | INFO     | application | Saved progress at level Level3 -> Level7
+2026-12-22 23:13:02 | INFO     | application | Level completion image selected: IMG_8609.JPG
+2026-12-22 23:13:02 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:13:05 | INFO     | game | Completing level Level3 The Backyard 3
+2026-12-22 23:13:05 | INFO     | game | Loading level Level7 Twin Errands
+2026-12-22 23:13:05 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:13:07 | INFO     | game | Beowulf barked
+2026-12-22 23:13:07 | INFO     | game | Bark affected creature: Friendly Bluebird Guardian
+2026-12-22 23:13:07 | INFO     | game | Collected: Left Tennis Ball
+2026-12-22 23:13:09 | INFO     | game | Delivered Left Tennis Ball to Central Doghouse. Deliveries: 1/2
+2026-12-22 23:13:10 | INFO     | game | Beowulf fainted after touching American Goose Wing Guardian
+2026-12-22 23:13:11 | INFO     | game | Restarting level Level7 Twin Errands
+2026-12-22 23:13:11 | INFO     | game | Loading level Level7 Twin Errands
+2026-12-22 23:13:12 | INFO     | game | Beowulf barked
+2026-12-22 23:13:12 | INFO     | game | Bark affected creature: Friendly Bluebird Guardian
+2026-12-22 23:13:13 | INFO     | game | Collected: Left Tennis Ball
+2026-12-22 23:13:14 | INFO     | game | Delivered Left Tennis Ball to Central Doghouse. Deliveries: 1/2
+2026-12-22 23:13:15 | INFO     | game | Beowulf barked
+2026-12-22 23:13:16 | INFO     | game | Beowulf fainted after touching American Goose Wing Guardian
+2026-12-22 23:13:17 | INFO     | game | Restarting level Level7 Twin Errands
+2026-12-22 23:13:17 | INFO     | game | Loading level Level7 Twin Errands
+2026-12-22 23:13:18 | INFO     | game | Beowulf fainted after touching Right Path Patrol
+2026-12-22 23:13:18 | INFO     | game | Restarting level Level7 Twin Errands
+2026-12-22 23:13:18 | INFO     | game | Loading level Level7 Twin Errands
+2026-12-22 23:13:20 | INFO     | game | Beowulf barked
+2026-12-22 23:13:20 | INFO     | game | Bark affected creature: American Goose Wing Guardian
+2026-12-22 23:13:21 | INFO     | game | Collected: Right Chicken Wing
+2026-12-22 23:13:23 | INFO     | game | Delivered Right Chicken Wing to Central Doghouse. Deliveries: 1/2
+2026-12-22 23:13:24 | INFO     | game | Beowulf barked
+2026-12-22 23:13:24 | INFO     | game | Bark affected creature: Friendly Bluebird Guardian
+2026-12-22 23:13:24 | INFO     | game | Collected: Left Tennis Ball
+2026-12-22 23:13:26 | INFO     | game | Delivered Left Tennis Ball to Central Doghouse. Deliveries: 2/2
+2026-12-22 23:13:26 | INFO     | application | Saved progress at level Level7 -> Level6
+2026-12-22 23:13:26 | INFO     | application | Level completion image selected: IMG_8609.JPG
+2026-12-22 23:13:26 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:13:27 | INFO     | game | Completing level Level7 Twin Errands
+2026-12-22 23:13:27 | INFO     | game | Loading level Level6 The Great Chicken Wing Escape
+2026-12-22 23:13:27 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:13:28 | INFO     | game | Beowulf barked
+2026-12-22 23:13:28 | INFO     | game | Bark affected creature: American Goose Wing Guardian
+2026-12-22 23:13:29 | INFO     | game | Collected: Prize Chicken Wing
+2026-12-22 23:13:30 | INFO     | game | Beowulf fainted after touching Park Patrol
+2026-12-22 23:13:30 | INFO     | game | Restarting level Level6 The Great Chicken Wing Escape
+2026-12-22 23:13:30 | INFO     | game | Loading level Level6 The Great Chicken Wing Escape
+2026-12-22 23:13:31 | INFO     | game | Beowulf barked
+2026-12-22 23:13:31 | INFO     | game | Bark affected creature: American Goose Wing Guardian
+2026-12-22 23:13:32 | INFO     | game | Collected: Prize Chicken Wing
+2026-12-22 23:13:34 | INFO     | game | Beowulf barked
+2026-12-22 23:13:34 | INFO     | game | Bark frightened enemy: Park Pursuer
+2026-12-22 23:13:35 | INFO     | game | Delivered Prize Chicken Wing to Park Exit. Deliveries: 1/1
+2026-12-22 23:13:35 | INFO     | application | Saved progress at level Level6 -> Level10
+2026-12-22 23:13:35 | INFO     | application | Level completion image selected: IMG_8958.JPG
+2026-12-22 23:13:35 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:13:37 | INFO     | game | Completing level Level6 The Great Chicken Wing Escape
+2026-12-22 23:13:37 | INFO     | game | Loading level Level10 The Great Goose Flock
+2026-12-22 23:13:37 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:13:38 | INFO     | game | Beowulf barked
+2026-12-22 23:13:38 | INFO     | game | Bark frightened enemy: Flock Guardian 1
+2026-12-22 23:13:38 | INFO     | game | Bark frightened enemy: Flock Guardian 2
+2026-12-22 23:13:39 | INFO     | game | Beowulf fainted after touching Flock Guardian 3
+2026-12-22 23:13:40 | INFO     | game | Restarting level Level10 The Great Goose Flock
+2026-12-22 23:13:40 | INFO     | game | Loading level Level10 The Great Goose Flock
+2026-12-22 23:13:42 | INFO     | game | Beowulf barked
+2026-12-22 23:13:42 | INFO     | game | Bark frightened enemy: Flock Guardian 1
+2026-12-22 23:13:42 | INFO     | game | Bark frightened enemy: Flock Guardian 2
+2026-12-22 23:13:42 | INFO     | game | Bark frightened enemy: Flock Guardian 3
+2026-12-22 23:13:42 | INFO     | game | Collected: Goose Flock Chicken Wing
+2026-12-22 23:13:45 | INFO     | game | Beowulf fainted after touching Market Canada Chaser
+2026-12-22 23:13:46 | INFO     | game | Restarting level Level10 The Great Goose Flock
+2026-12-22 23:13:46 | INFO     | game | Loading level Level10 The Great Goose Flock
+2026-12-22 23:13:47 | INFO     | game | Beowulf barked
+2026-12-22 23:13:47 | INFO     | game | Bark frightened enemy: Flock Guardian 1
+2026-12-22 23:13:47 | INFO     | game | Bark frightened enemy: Flock Guardian 2
+2026-12-22 23:13:47 | INFO     | game | Bark frightened enemy: Flock Guardian 3
+2026-12-22 23:13:47 | INFO     | game | Collected: Goose Flock Chicken Wing
+2026-12-22 23:13:52 | INFO     | game | Delivered Goose Flock Chicken Wing to Market Goodie Sack. Deliveries: 1/1
+2026-12-22 23:13:52 | INFO     | application | Saved progress at level Level10 -> Level5
+2026-12-22 23:13:52 | INFO     | application | Level completion image selected: IMG_8685.JPG
+2026-12-22 23:13:52 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:13:54 | INFO     | game | Completing level Level10 The Great Goose Flock
+2026-12-22 23:13:54 | INFO     | game | Loading level Level5 Big world!
+2026-12-22 23:13:54 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:13:58 | INFO     | game | Collected: Med Tennis Ball
+2026-12-22 23:13:59 | INFO     | game | Delivered Med Tennis Ball to Far Dog House. Deliveries: 1/2
+2026-12-22 23:14:00 | INFO     | game | Collected: Far Tennis Ball
+2026-12-22 23:14:02 | INFO     | game | Delivered Far Tennis Ball to Far Dog House. Deliveries: 2/2
+2026-12-22 23:14:02 | INFO     | application | Saved progress at level Level5 -> Level4
+2026-12-22 23:14:02 | INFO     | application | Level completion image selected: IMG_8700.JPG
+2026-12-22 23:14:02 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:14:04 | INFO     | game | Completing level Level5 Big world!
+2026-12-22 23:14:04 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:04 | INFO     | application | Application state: LEVEL_COMPLETE -> CHAPTER_ANNOUNCEMENT
+2026-12-22 23:14:08 | INFO     | application | Application state: CHAPTER_ANNOUNCEMENT -> PLAYING
+2026-12-22 23:14:09 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:10 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:10 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:11 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:12 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:12 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:13 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:14 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:14 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:15 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:16 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:16 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:17 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:18 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:18 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:19 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:20 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:20 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:21 | INFO     | game | Beowulf fainted after touching Box
+2026-12-22 23:14:22 | INFO     | game | Restarting level Level4 The Moon Park
+2026-12-22 23:14:22 | INFO     | game | Loading level Level4 The Moon Park
+2026-12-22 23:14:23 | INFO     | game | Collected: TennisBall
+2026-12-22 23:14:24 | INFO     | game | Delivered TennisBall to Goodie Sack. Deliveries: 1/2
+2026-12-22 23:14:24 | INFO     | game | Collected: TennisBall
+2026-12-22 23:14:26 | INFO     | game | Delivered TennisBall to Goodie Sack. Deliveries: 2/2
+2026-12-22 23:14:26 | INFO     | application | Saved progress at level Level4 -> Level11
+2026-12-22 23:14:26 | INFO     | application | Level completion image selected: IMG_8720.JPG
+2026-12-22 23:14:26 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:14:27 | INFO     | game | Completing level Level4 The Moon Park
+2026-12-22 23:14:27 | INFO     | game | Loading level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:14:27 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:14:31 | INFO     | game | Beowulf fainted after touching Helmeted Customs Interceptor
+2026-12-22 23:14:32 | INFO     | game | Restarting level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:14:32 | INFO     | game | Loading level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:01 | INFO     | game | Beowulf fainted after touching Helmeted Canada Patrol
+2026-12-22 23:15:02 | INFO     | game | Restarting level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:02 | INFO     | game | Loading level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:08 | INFO     | game | Beowulf barked
+2026-12-22 23:15:08 | INFO     | game | Bark frightened enemy: Helmeted Customs Interceptor
+2026-12-22 23:15:09 | INFO     | game | Beowulf barked
+2026-12-22 23:15:09 | INFO     | game | Bark frightened enemy: Helmeted Customs Guardian
+2026-12-22 23:15:09 | INFO     | game | Collected: Moon Customs Ball
+2026-12-22 23:15:11 | INFO     | game | Beowulf fainted after touching Customs Exit Crater
+2026-12-22 23:15:11 | INFO     | game | Restarting level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:11 | INFO     | game | Loading level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:12 | INFO     | game | Beowulf fainted after touching Helmeted Canada Patrol
+2026-12-22 23:15:13 | INFO     | game | Restarting level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:13 | INFO     | game | Loading level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:16 | INFO     | game | Beowulf barked
+2026-12-22 23:15:16 | INFO     | game | Bark frightened enemy: Helmeted Customs Guardian
+2026-12-22 23:15:16 | INFO     | game | Bark frightened enemy: Helmeted Customs Interceptor
+2026-12-22 23:15:17 | INFO     | game | Collected: Moon Customs Ball
+2026-12-22 23:15:20 | INFO     | game | Delivered Moon Customs Ball to Moon Customs Sack. Deliveries: 1/1
+2026-12-22 23:15:20 | INFO     | application | Saved progress at level Level11 -> Level8
+2026-12-22 23:15:20 | INFO     | application | Level completion image selected: IMG_8628.JPG
+2026-12-22 23:15:20 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:15:21 | INFO     | game | Completing level Level11 Lunar Customs: The Double Bark
+2026-12-22 23:15:21 | INFO     | game | Loading level Level8 Moon Walkway
+2026-12-22 23:15:21 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:15:24 | INFO     | game | Beowulf barked
+2026-12-22 23:15:24 | INFO     | game | Bark affected creature: Moon Bluebird
+2026-12-22 23:15:24 | INFO     | game | Collected: Moon Tennis Ball
+2026-12-22 23:15:26 | INFO     | game | Beowulf barked
+2026-12-22 23:15:26 | INFO     | game | Bark frightened enemy: Moon Pursuer
+2026-12-22 23:15:26 | INFO     | game | Delivered Moon Tennis Ball to Moon Base. Deliveries: 1/1
+2026-12-22 23:15:26 | INFO     | application | Saved progress at level Level8 -> Level9
+2026-12-22 23:15:26 | INFO     | application | Level completion image selected: IMG_8628.JPG
+2026-12-22 23:15:26 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:15:28 | INFO     | game | Completing level Level8 Moon Walkway
+2026-12-22 23:15:28 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:15:28 | INFO     | application | Application state: LEVEL_COMPLETE -> CHAPTER_ANNOUNCEMENT
+2026-12-22 23:15:29 | INFO     | application | Application state: CHAPTER_ANNOUNCEMENT -> PLAYING
+2026-12-22 23:15:30 | INFO     | game | Beowulf barked
+2026-12-22 23:15:30 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:15:31 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:15:32 | INFO     | game | Beowulf barked
+2026-12-22 23:15:32 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:15:35 | INFO     | game | Beowulf fainted after touching Unstoppable Night Chaser
+2026-12-22 23:15:36 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:15:36 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:15:37 | INFO     | game | Beowulf barked
+2026-12-22 23:15:37 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:15:37 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:15:38 | INFO     | game | Beowulf barked
+2026-12-22 23:15:38 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:15:44 | INFO     | game | Beowulf fainted after touching Unstoppable Night Chaser
+2026-12-22 23:15:44 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:15:44 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:15:45 | INFO     | game | Beowulf barked
+2026-12-22 23:15:46 | INFO     | game | Beowulf barked
+2026-12-22 23:15:46 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:15:47 | INFO     | game | Beowulf barked
+2026-12-22 23:15:47 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:15:48 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:16:00 | INFO     | game | Beowulf fainted after touching Unstoppable Night Chaser
+2026-12-22 23:16:00 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:16:00 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:16:01 | INFO     | game | Beowulf barked
+2026-12-22 23:16:01 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:16:02 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:16:03 | INFO     | game | Beowulf barked
+2026-12-22 23:16:03 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:16:08 | INFO     | game | Beowulf fainted after touching Final Mud Patch
+2026-12-22 23:16:09 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:16:09 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:16:10 | INFO     | game | Beowulf barked
+2026-12-22 23:16:10 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:16:11 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:16:12 | INFO     | game | Beowulf barked
+2026-12-22 23:16:12 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:16:16 | INFO     | game | Beowulf fainted after touching Unstoppable Night Chaser
+2026-12-22 23:16:17 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:16:17 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:16:18 | INFO     | game | Beowulf barked
+2026-12-22 23:16:18 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:16:18 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:16:19 | INFO     | game | Beowulf barked
+2026-12-22 23:16:20 | INFO     | game | Beowulf fainted after touching Scareable Night Chaser
+2026-12-22 23:16:20 | INFO     | game | Restarting level Level9 The Night Escape
+2026-12-22 23:16:20 | INFO     | game | Loading level Level9 The Night Escape
+2026-12-22 23:16:21 | INFO     | game | Beowulf barked
+2026-12-22 23:16:21 | INFO     | game | Bark affected creature: Midnight American Goose Guardian
+2026-12-22 23:16:22 | INFO     | game | Collected: Midnight Chicken Wing
+2026-12-22 23:16:23 | INFO     | game | Beowulf barked
+2026-12-22 23:16:23 | INFO     | game | Bark frightened enemy: Scareable Night Chaser
+2026-12-22 23:16:30 | INFO     | game | Delivered Midnight Chicken Wing to Home at Last. Deliveries: 1/1
+2026-12-22 23:16:30 | INFO     | application | Saved progress at level Level9 -> Level12
+2026-12-22 23:16:30 | INFO     | application | Level completion image selected: IMG_6499.JPG
+2026-12-22 23:16:30 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:16:31 | INFO     | game | Completing level Level9 The Night Escape
+2026-12-22 23:16:31 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:16:31 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:16:32 | INFO     | application | Application state: PLAYING -> PAUSED
+2026-12-22 23:16:35 | INFO     | application | Application state: PAUSED -> PLAYING
+2026-12-22 23:16:43 | INFO     | game | Beowulf barked
+2026-12-22 23:16:43 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:16:44 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:16:45 | INFO     | game | Beowulf barked
+2026-12-22 23:16:45 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:16:48 | INFO     | game | Beowulf fainted after touching Bridge Marsh
+2026-12-22 23:16:48 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:16:48 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:17:09 | INFO     | game | Beowulf barked
+2026-12-22 23:17:09 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:17:09 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:17:11 | INFO     | game | Beowulf barked
+2026-12-22 23:17:11 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:17:17 | INFO     | game | Beowulf fainted after touching Relentless Canada Chaser
+2026-12-22 23:17:18 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:17:18 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:17:31 | INFO     | game | Beowulf barked
+2026-12-22 23:17:31 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:17:31 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:17:32 | INFO     | game | Beowulf barked
+2026-12-22 23:17:32 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:17:36 | INFO     | game | Beowulf fainted after touching Relentless Canada Chaser
+2026-12-22 23:17:37 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:17:37 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:17:38 | INFO     | game | Beowulf barked
+2026-12-22 23:17:38 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:17:39 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:17:40 | INFO     | game | Beowulf barked
+2026-12-22 23:17:40 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:17:48 | INFO     | game | Beowulf fainted after touching Relentless Canada Chaser
+2026-12-22 23:17:49 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:17:49 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:17:51 | INFO     | game | Beowulf barked
+2026-12-22 23:17:51 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:17:52 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:17:54 | INFO     | game | Beowulf barked
+2026-12-22 23:17:54 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:17:56 | INFO     | game | Beowulf fainted after touching Midnight Canada Patroller
+2026-12-22 23:17:57 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:17:57 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:17:58 | INFO     | game | Beowulf barked
+2026-12-22 23:17:58 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:17:59 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:18:00 | INFO     | game | Beowulf barked
+2026-12-22 23:18:00 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:18:07 | INFO     | game | Beowulf fainted after touching Last Midnight Trap
+2026-12-22 23:18:08 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:18:08 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:18:08 | INFO     | game | Beowulf barked
+2026-12-22 23:18:09 | INFO     | game | Beowulf fainted after touching Midnight Snack Guardian
+2026-12-22 23:18:10 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:18:10 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:18:11 | INFO     | game | Beowulf barked
+2026-12-22 23:18:11 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:18:11 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:18:12 | INFO     | game | Beowulf barked
+2026-12-22 23:18:12 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:18:19 | INFO     | game | Beowulf fainted after touching Relentless Canada Chaser
+2026-12-22 23:18:20 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:18:20 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:18:20 | INFO     | game | Beowulf barked
+2026-12-22 23:18:20 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:18:21 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:18:22 | INFO     | game | Beowulf barked
+2026-12-22 23:18:22 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:18:29 | INFO     | game | Beowulf fainted after touching Relentless Canada Chaser
+2026-12-22 23:18:30 | INFO     | game | Restarting level Level12 Midnight Pursuit
+2026-12-22 23:18:30 | INFO     | game | Loading level Level12 Midnight Pursuit
+2026-12-22 23:18:30 | INFO     | game | Beowulf barked
+2026-12-22 23:18:30 | INFO     | game | Bark affected creature: Midnight Snack Guardian
+2026-12-22 23:18:31 | INFO     | game | Collected: Midnight Snack
+2026-12-22 23:18:33 | INFO     | game | Beowulf barked
+2026-12-22 23:18:33 | INFO     | game | Bark frightened enemy: White Goose Interceptor
+2026-12-22 23:18:41 | INFO     | game | Delivered Midnight Snack to Safe at Last. Deliveries: 1/1
+2026-12-22 23:18:41 | INFO     | application | Saved progress at level Level12 -> Level13
+2026-12-22 23:18:42 | INFO     | application | Level completion image selected: IMG_8609.JPG
+2026-12-22 23:18:42 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:18:43 | INFO     | game | Completing level Level12 Midnight Pursuit
+2026-12-22 23:18:43 | INFO     | game | Loading level Level13 Cross-Town Fetch
+2026-12-22 23:18:43 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:18:45 | INFO     | game | Beowulf barked
+2026-12-22 23:18:45 | INFO     | game | Bark frightened enemy: Left American Pursuer
+2026-12-22 23:18:47 | INFO     | game | Beowulf barked
+2026-12-22 23:18:47 | INFO     | game | Bark affected creature: Park Bench Bluebird
+2026-12-22 23:18:48 | INFO     | game | Collected: Left-Side Tennis Ball
+2026-12-22 23:18:51 | INFO     | game | Delivered Left-Side Tennis Ball to Town Center Goodie Sack. Deliveries: 1/2
+2026-12-22 23:18:52 | INFO     | game | Beowulf barked
+2026-12-22 23:18:52 | INFO     | game | Beowulf fainted after touching Canada Street Chaser
+2026-12-22 23:18:53 | INFO     | game | Restarting level Level13 Cross-Town Fetch
+2026-12-22 23:18:53 | INFO     | game | Loading level Level13 Cross-Town Fetch
+2026-12-22 23:18:54 | INFO     | game | Beowulf barked
+2026-12-22 23:18:54 | INFO     | game | Bark frightened enemy: Left American Pursuer
+2026-12-22 23:18:55 | INFO     | game | Beowulf barked
+2026-12-22 23:18:55 | INFO     | game | Bark affected creature: Park Bench Bluebird
+2026-12-22 23:18:56 | INFO     | game | Collected: Left-Side Tennis Ball
+2026-12-22 23:18:59 | INFO     | game | Delivered Left-Side Tennis Ball to Town Center Goodie Sack. Deliveries: 1/2
+2026-12-22 23:19:02 | INFO     | game | Beowulf barked
+2026-12-22 23:19:02 | INFO     | game | Bark frightened enemy: American Wing Patroller
+2026-12-22 23:19:02 | INFO     | game | Collected: Right-Side Chicken Wing
+2026-12-22 23:19:05 | INFO     | game | Delivered Right-Side Chicken Wing to Town Center Goodie Sack. Deliveries: 2/2
+2026-12-22 23:19:05 | INFO     | application | Saved progress at level Level13 -> Level14
+2026-12-22 23:19:05 | INFO     | application | Level completion image selected: IMG_6057.JPG
+2026-12-22 23:19:05 | INFO     | application | Application state: PLAYING -> LEVEL_COMPLETE
+2026-12-22 23:19:10 | INFO     | game | Completing level Level13 Cross-Town Fetch
+2026-12-22 23:19:10 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:10 | INFO     | application | Application state: LEVEL_COMPLETE -> PLAYING
+2026-12-22 23:19:11 | INFO     | game | Beowulf barked
+2026-12-22 23:19:11 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:15 | INFO     | game | Beowulf barked
+2026-12-22 23:19:15 | INFO     | game | Bark frightened enemy: American Flight Interceptor
+2026-12-22 23:19:17 | INFO     | game | Beowulf barked
+2026-12-22 23:19:17 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:19:18 | INFO     | game | Collected: Homeward Chicken Wing
+2026-12-22 23:19:19 | INFO     | game | Beowulf barked
+2026-12-22 23:19:19 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:19:19 | INFO     | game | Bark frightened enemy: Late American Patrol
+2026-12-22 23:19:20 | INFO     | game | Beowulf fainted after touching Final Canada Pursuer
+2026-12-22 23:19:21 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:21 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:21 | INFO     | game | Beowulf barked
+2026-12-22 23:19:21 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:23 | INFO     | game | Beowulf fainted after touching Canada Bridge Patrol
+2026-12-22 23:19:24 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:24 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:25 | INFO     | game | Beowulf barked
+2026-12-22 23:19:25 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:27 | INFO     | game | Beowulf fainted after touching Canada Bridge Patrol
+2026-12-22 23:19:28 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:28 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:29 | INFO     | game | Beowulf barked
+2026-12-22 23:19:29 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:34 | INFO     | game | Beowulf barked
+2026-12-22 23:19:34 | INFO     | game | Bark frightened enemy: American Flight Interceptor
+2026-12-22 23:19:36 | INFO     | game | Beowulf barked
+2026-12-22 23:19:36 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:19:37 | INFO     | game | Collected: Homeward Chicken Wing
+2026-12-22 23:19:40 | INFO     | game | Beowulf barked
+2026-12-22 23:19:40 | INFO     | game | Bark frightened enemy: Late American Patrol
+2026-12-22 23:19:40 | INFO     | game | Beowulf fainted after touching Final Canada Pursuer
+2026-12-22 23:19:40 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:41 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:41 | INFO     | game | Beowulf barked
+2026-12-22 23:19:41 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:43 | INFO     | game | Beowulf fainted after touching Canada Bridge Patrol
+2026-12-22 23:19:44 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:44 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:46 | INFO     | game | Beowulf barked
+2026-12-22 23:19:46 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:50 | INFO     | game | Beowulf barked
+2026-12-22 23:19:50 | INFO     | game | Beowulf fainted after touching American Flight Interceptor
+2026-12-22 23:19:51 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:51 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:52 | INFO     | game | Beowulf fainted after touching Homeward American Sentry
+2026-12-22 23:19:53 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:19:53 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:19:53 | INFO     | game | Beowulf barked
+2026-12-22 23:19:53 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:19:59 | INFO     | game | Beowulf barked
+2026-12-22 23:19:59 | INFO     | game | Bark frightened enemy: American Flight Interceptor
+2026-12-22 23:20:03 | INFO     | game | Beowulf barked
+2026-12-22 23:20:03 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:20:04 | INFO     | game | Collected: Homeward Chicken Wing
+2026-12-22 23:20:05 | INFO     | game | Beowulf barked
+2026-12-22 23:20:06 | INFO     | game | Beowulf fainted after touching Late American Patrol
+2026-12-22 23:20:07 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:20:07 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:20:08 | INFO     | game | Beowulf barked
+2026-12-22 23:20:08 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:20:16 | INFO     | game | Beowulf barked
+2026-12-22 23:20:16 | INFO     | game | Bark frightened enemy: American Flight Interceptor
+2026-12-22 23:20:18 | INFO     | game | Beowulf barked
+2026-12-22 23:20:18 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:20:19 | INFO     | game | Collected: Homeward Chicken Wing
+2026-12-22 23:20:20 | INFO     | game | Beowulf fainted after touching Late American Patrol
+2026-12-22 23:20:21 | INFO     | game | Restarting level Level14 Homeward Bound
+2026-12-22 23:20:21 | INFO     | game | Loading level Level14 Homeward Bound
+2026-12-22 23:20:22 | INFO     | game | Beowulf barked
+2026-12-22 23:20:22 | INFO     | game | Bark frightened enemy: Homeward American Sentry
+2026-12-22 23:20:26 | INFO     | game | Beowulf barked
+2026-12-22 23:20:26 | INFO     | game | Bark frightened enemy: American Flight Interceptor
+2026-12-22 23:20:28 | INFO     | game | Beowulf barked
+2026-12-22 23:20:28 | INFO     | game | Bark affected creature: Homeward Bluebird
+2026-12-22 23:20:29 | INFO     | game | Collected: Homeward Chicken Wing
+2026-12-22 23:20:31 | INFO     | game | Beowulf barked
+2026-12-22 23:20:31 | INFO     | game | Bark frightened enemy: Late American Patrol
+2026-12-22 23:20:39 | INFO     | game | Delivered Homeward Chicken Wing to Final Goodie Sack. Deliveries: 1/1
+2026-12-22 23:20:39 | INFO     | application | Saved progress at level Level14 -> None
+2026-12-22 23:20:39 | INFO     | application | Level completion image selected: IMG_9267.JPG
+2026-12-22 23:20:39 | INFO     | application | Application state: PLAYING -> GAME_COMPLETE
+2026-12-22 23:20:46 | INFO     | application | Application state: GAME_COMPLETE -> MENU
+2026-12-22 23:20:49 | INFO     | application | Application state: MENU -> TITLE
+2026-12-22 23:20:49 | INFO     | application | Application state: TITLE -> EXITING
+2026-12-22 23:20:49 | INFO     | __main__ | Closing The Adventures of Beowulf

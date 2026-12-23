@@ -103,9 +103,9 @@ def build_level() -> Level:
         platforms=platforms, hazards=hazards,
         creatures=creatures, enemies=enemies,
         collectibles=collectibles, safe_zones=safe_zones,
-        required_deliveries=2, next_level_id="Level14",
+        required_deliveries=2, next_level_id='Level14',
         background_id="building2", background_scroll_factor=0.85,
         background_offset=(-150, -12),
         transition_images=("IMG_6057.JPG", "IMG_6311.JPG"),
-        transition_caption="Both errands are finally done!",
+        transition_caption='The hard way home is worth it for one more chicken wing.',
     )
