@@ -466,6 +466,9 @@ class Game:
         self._draw_group(self.level.enemies)
         self._draw_group(self.level.creatures)
 
+        if self.level.boss_encounter is not None:
+            self.level.boss_encounter.draw_warning(self.screen, self.camera)
+
         player_screen_rect = self.camera.apply_rect(self.player.rect)
 
         self.screen.blit(self.player.image,player_screen_rect,)
@@ -488,6 +491,9 @@ class Game:
                 width=2,
             )
         
+        if self.level.boss_encounter is not None:
+            self.level.boss_encounter.draw_hud(self.screen)
+
         if self.level_title_time_remaining > 0.0:
             draw_level_label(
                 self.screen, self.level.level_id, self.level.display_name
@@ -578,6 +584,12 @@ class Game:
         # All enemies receive the current player as a target
         self.level.enemies.update(dt,self.player)
 
+        if self.level.boss_encounter is not None:
+            self.level.boss_encounter.update(dt, self.player, self.level)
+            if self.level.boss_encounter.defeated:
+                self.camera.follow(self.player, self.level.world_size)
+                return GameEvent.GAME_COMPLETE
+
         # All hazards and dangerous actors use the same fainting sequence.
         hazard = self._handle_hazards()
         dangerous_actor = self._collided_dangerous_actor()
@@ -613,7 +625,8 @@ class Game:
         # Level completion
         # --------------------------------------------------
 
-        if self.delivered_items >= self.level.required_deliveries:
+        if (self.level.boss_encounter is None
+                and self.delivered_items >= self.level.required_deliveries):
             if self.level.next_level_id is None:
                 return GameEvent.GAME_COMPLETE
 

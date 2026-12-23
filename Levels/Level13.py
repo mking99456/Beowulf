@@ -107,5 +107,5 @@ def build_level() -> Level:
         background_id="building2", background_scroll_factor=0.85,
         background_offset=(-150, -12),
         transition_images=("IMG_6057.JPG", "IMG_6311.JPG"),
-        transition_caption='The hard way home is worth it for one more chicken wing.',
+        transition_caption='There are too many geese in these lands.',
     )

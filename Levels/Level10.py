@@ -1,105 +1,151 @@
-"""Act I climax preparation: The Great Goose Flock.
+"""Playtest 8: Moon Walkway.
 
-A *single* goodie sack is at the far end. Three American geese jointly guard
-one chicken wing, forming a bark-radius timing puzzle. They scatter with
-staggered takeoffs and different flight angles. A Canada patrol and a
-bark-immune Canada chaser must be handled through movement, not barking.
+Test low gravity and airborne bark timing. A patrol occupies a raised
+walkway over mud; a bird guards an elevated tennis ball; a scareable
+pursuer pressures the last stretch.  The helmet is enabled via level config.
 """
 
 import pygame
 
-from Config.config import PLAYER, SCREEN, WORLD
-from Entities import object_factory as objects
-from Entities.Enemy import HomingEnemy, PatrolEnemy
+from Config.config import PLAYER, SCREEN, WORLD, MOON_PHYSICS_OVERRIDES
+from Entities import object_factory
+from Entities.Bird import Bluebird
+from Entities.Enemy import PatrolEnemy, HomingEnemy
 from Levels.Level import Level, PlayerSpawn
 
-WORLD_WIDTH = 4050
+
+WORLD_WIDTH = 3050
 
 
 def build_level() -> Level:
-    floor = SCREEN.height - WORLD.ground_height
+    ground_y = SCREEN.height - WORLD.ground_height
+
     platforms = pygame.sprite.Group()
+    collectibles = pygame.sprite.Group()
+    safe_zones = pygame.sprite.Group()
     hazards = pygame.sprite.Group()
     creatures = pygame.sprite.Group()
     enemies = pygame.sprite.Group()
-    collectibles = pygame.sprite.Group()
-    safe_zones = pygame.sprite.Group()
 
-    # SECTION A — Three dangerous white geese guard the SAME chicken wing.
-    # All three must be frightened before the item can be collected.
-    # Beowulf can reach all three with one carefully placed 250 px bark.
-    wing = objects.make_chicken_wing(
-        name="Goose Flock Chicken Wing", position=(800, floor - 40),
+    # Short introductory step up; platform height is 130 px above the floor.
+    platforms.add(
+        object_factory.make_platform(
+            name="Moon Training Step",
+            position=(470, ground_y - 130),
+            width=350,
+            height=25,
+            color="gray",
+            restitution=0.0,
+        )
     )
-    collectibles.add(wing)
 
-    for index, (x, bias, delay, flight_speed) in enumerate((
-        (690, 0.25, 0.00, 310.0),
-        (765, 0.75, 0.13, 350.0),
-        (840, 1.35, 0.27, 390.0),
-    ), start=1):
-        enemies.add(PatrolEnemy(
-            name=f"Flock Guardian {index}", species="american",
-            position=(x, floor - 42),
-            patrol_min_x=x, patrol_max_x=x + 1,
-            stationary=True, speed=0, direction=-1,
-            guarded_item=wing,
-            flee_speed=flight_speed, flee_duration=1.8,
-            flee_upward_bias=bias, takeoff_delay=delay,
-        ))
+    # An elevated PATROL, not a safely bypassed patroller underneath.
+    patrol_y = ground_y - 185
+    platforms.add(
+        object_factory.make_platform(
+            name="Moon Patrol Bridge",
+            position=(1050, patrol_y),
+            width=475,
+            height=25,
+            color="slategray",
+            restitution=0.0,
+        )
+    )
+    enemies.add(
+        PatrolEnemy(
+            name="Moon Bridge Patrol",
+            species="canada",
+            position=(1210, patrol_y - 42),
+            patrol_min_x=1110,
+            patrol_max_x=1400,  # Keep goose and moon helmet on bridge.
+            speed=155.0,
+            wear_helmet = True
+        )
+    )
+    hazards.add(
+        object_factory.make_hazard(
+            name="Moon Crater",
+            position=(1160, ground_y - 45),
+            width=215,
+            height=45,
+            color="darkslategray",
+        )
+    )
 
-    # SECTION B — The bridge's Canada goose cannot be barked away.
-    bridge_y = floor - 155
-    platforms.add(objects.make_platform(
-        name="Canada Bridge", position=(1290, bridge_y),
-        width=480, height=25, color="slategray", restitution=0.0,
-    ))
-    hazards.add(objects.make_hazard(
-        name="Mud Below the Bridge", position=(1410, floor - 42),
-        width=210, height=42,
-    ))
-    enemies.add(PatrolEnemy(
-        name="Canada Bridge Patrol", species="canada",
-        position=(1510, bridge_y - 42),
-        patrol_min_x=1340, patrol_max_x=1670,
-        speed=175.0, direction=-1,
-    ))
+    # The ball is on a second raised ledge, guarded by a safe bird.
+    prize_y = ground_y - 155
+    platforms.add(
+        object_factory.make_platform(
+            name="Moon Prize Shelf",
+            position=(1770, prize_y),
+            width=410,
+            height=25,
+            color="gray",
+            restitution=0.0,
+        )
+    )
+    collectibles.add(
+        object_factory.make_collectible(
+            name="Moon Tennis Ball",
+            position=(1950, prize_y - 25),  # Ball on prize shelf.
+            color="yellow",
+        )
+    )
+    bluebird = Bluebird(
+        name="Moon Bluebird",
+        position=(1962, prize_y - 35),
+        guard_radius=90.0,
+        wear_helmet=True,
+    )
+    bluebird.align_visual_bottom(prize_y)
+    creatures.add(bluebird)
 
-    # SECTION C — A harmless-looking open approach ends in a Canada chase.
-    # Barking is a trap here: it locks Beowulf in place but cannot help.
-    enemies.add(HomingEnemy(
-        name="Market Canada Chaser", species="canada",
-        position=(2590, floor - 130),
-        speed=350.0, detection_radius=490.0,
-    ))
+    # A final bark-sensitive threat, in open terrain after the ledge.
+    enemies.add(
+        HomingEnemy(
+            name="Moon Pursuer",
+            species="american",
+            position=(2550, ground_y - 115),
+            speed=275.0,
+            detection_radius=455.0,
+            flee_speed=460.0,
+            flee_duration=1.5,
+            scareable_by_bark=True,
+            wear_helmet=True,
+        )
+    )
 
-    # SECTION D — Carry the wing over a final mud trap to the single sack.
-    hazards.add(objects.make_hazard(
-        name="Final Market Mud", position=(3380, floor - 42),
-        width=165, height=42,
-    ))
-    platforms.add(objects.make_platform(
-        name="Final Mud Ledge", position=(3330, floor - 145),
-        width=275, height=25, color="gray", restitution=0.0,
-    ))
-    safe_zones.add(objects.make_safe_zone(
-        name="Market Goodie Sack", position=(3820, floor - 100),
-        width=120, height=100,
-    ))
+    safe_zones.add(
+        object_factory.make_safe_zone(
+            name="Moon Base",
+            position=(2820, ground_y - 100),
+            width=125,
+            height=100,
+            color="darkseagreen",
+        )
+    )
 
     return Level(
-        level_id="Level10", display_name="The Great Goose Flock",
+        level_id="Level10",
+        display_name="Moon Walkway",
         player_spawn=PlayerSpawn(
-            position=pygame.Vector2(115, floor - PLAYER.height),
+            position=pygame.Vector2(130, ground_y - PLAYER.height),
             facing_direction=1,
         ),
         world_size=pygame.Vector2(WORLD_WIDTH, SCREEN.height),
-        platforms=platforms, hazards=hazards,
-        creatures=creatures, enemies=enemies,
-        collectibles=collectibles, safe_zones=safe_zones,
-        required_deliveries=1, next_level_id="Level5",
-        background_id="building2", background_scroll_factor=0.25,
-        background_offset=(80, -7),
-        transition_images=("IMG_8685.JPG", "IMG_8958.JPG"),
-        transition_caption="The whole flock took flight. One challenge remains...",
+        physics_overrides=MOON_PHYSICS_OVERRIDES,
+        platforms=platforms,
+        collectibles=collectibles,
+        safe_zones=safe_zones,
+        hazards=hazards,
+        creatures=creatures,
+        enemies=enemies,
+        required_deliveries=1,
+        next_level_id='Level11',
+        background_id="moon",
+        background_scroll_factor=0.08,
+        background_offset=(45, -12),
+        player_equipment=("moon_helmet",),
+        transition_images=("IMG_8628.JPG", "IMG_8720.JPG"),
+        transition_caption='Beowulf wakes to find the adventure is not over.',
     )

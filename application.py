@@ -33,6 +33,7 @@ class ApplicationState(Enum):
     MENU = auto()
     OPTIONS = auto()
     OPENING_CUTSCENE = auto()
+    BOSS_CUTSCENE = auto()
     CHAPTER_ANNOUNCEMENT = auto()
     PLAYING = auto()
     PAUSED = auto()
@@ -226,15 +227,14 @@ class Application:
         progress = load_progress()
         if progress is None:
             return
-        # Even a previously completed shorter campaign may now have new levels.
-        # Saved IDs are validated on load; also verify the level exists.
-        from pathlib import Path
-        level_file = Path(__file__).resolve().parent / "Levels" / f"{progress.next_level_id}.py"
-        if not level_file.is_file():
-            logger.warning("Saved level %s is not installed", progress.next_level_id)
-            return
+        # v1 save IDs are remapped while loading; resume at the first
+        # unfinished level in the newly numbered campaign.
         checkpoint = resume_level(progress)
         if checkpoint is None:
+            return
+        level_file = Path(__file__).resolve().parent / "Levels" / f"{checkpoint}.py"
+        if not level_file.is_file():
+            logger.warning("Saved level %s is not installed", checkpoint)
             return
         if checkpoint != progress.next_level_id:
             logger.info(
@@ -262,6 +262,39 @@ class Application:
             self._launch_game(*self.pending_game)
             return
         self.cutscene.draw(self.screen)
+
+    def _maybe_start_boss_cutscene(self) -> bool:
+        """Play the optional pre-boss cutscene once its frames are supplied.
+
+        Expected: Image/Cutscenes/boss_intro_frames/frame_000.png, ...
+        Absent artwork means normal gameplay starts without an error.
+        """
+        folder = (Path(__file__).resolve().parent
+                  / "Image" / "Cutscenes" / "boss_intro_frames")
+        if not any(folder.glob("frame_*.png")):
+            return False
+        self.cutscene = CutscenePlayer(frames_dir=folder, fps=6.5)
+        self.set_state(ApplicationState.BOSS_CUTSCENE)
+        return True
+
+    def _update_boss_cutscene(self, dt, events):
+        for event in events:
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key == pygame.K_ESCAPE:
+                # Escape skips directly into the already-loaded boss level.
+                self.cutscene = None
+                self.set_state(ApplicationState.PLAYING)
+                return
+            if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                self.cutscene = None
+                self.set_state(ApplicationState.PLAYING)
+                return
+        if self.cutscene.update(dt):
+            self.cutscene = None
+            self.set_state(ApplicationState.PLAYING)
+        else:
+            self.cutscene.draw(self.screen)
 
     def _record_level_completion(self):
         """Save at a level boundary, never during the middle of an encounter."""
@@ -306,6 +339,9 @@ class Application:
 
             elif self.state is ApplicationState.OPENING_CUTSCENE:
                 self._update_opening_cutscene(dt, events)
+
+            elif self.state is ApplicationState.BOSS_CUTSCENE:
+                self._update_boss_cutscene(dt, events)
 
             elif self.state is ApplicationState.CHAPTER_ANNOUNCEMENT:
                 self._update_chapter_announcement(dt, events)
@@ -671,6 +707,9 @@ class Application:
                 self.level_complete_image = None
                 self.level_complete_caption = None
 
+                if (self.game.current_level_id == "Level15"
+                        and self._maybe_start_boss_cutscene()):
+                    return
                 self._enter_chapter_or_gameplay(self.game.current_level_id)
                 return
 

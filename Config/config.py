@@ -144,14 +144,15 @@ DEFAULT_PHYSICS_PROFILE = PhysicsProfile(
 # Keeping this central prevents different jump and friction values from
 # making the same gravity feel different across levels.
 MOON_PHYSICS_OVERRIDES = PhysicsOverrides(
+    # Original The Moon Park settings, shared by all three Moon levels.
     gravity=6.0,
-    jump_velocity=3.4,
-    ground_friction=6.0,
-    air_friction=0.4,
-    move_accel_ground=22.0,
-    move_accel_air=9.0,
-    max_speed=8.0,
-    collision_restitution=0.0,
+    ground_friction=5.0,
+    air_friction=0.2,
+    move_accel_ground=20.0,
+    move_accel_air=15.0,
+    max_speed=10.0,
+    jump_velocity=5.0,
+    collision_restitution=0.4,
 )
 
 @dataclass(frozen=True)

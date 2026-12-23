@@ -103,5 +103,5 @@ def build_level() -> Level:
         # The current 'night' background is procedural and viewport-fixed.
         background_id="night", background_offset=(0, 0),
         transition_images=("IMG_8609.JPG", "IMG_8709.JPG"),
-        transition_caption='The streets are darker, but Beowulf keeps going.',
+        transition_caption='Beowulf keeps going as dawn breaks.',
     )

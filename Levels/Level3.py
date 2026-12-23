@@ -85,7 +85,7 @@ def build_level() -> Level:
 
     return Level(
         level_id="Level3",
-        display_name="The Backyard 3",
+        display_name="City Park",
 
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(150, 450),
@@ -113,7 +113,7 @@ def build_level() -> Level:
         enemies=enemies,
 
         required_deliveries=1,
-        next_level_id='Level7',
+        next_level_id='Level4',
         transition_images=("IMG_8609.JPG",),
 
         background_id="building",

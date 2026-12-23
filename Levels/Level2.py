@@ -110,7 +110,7 @@ def build_level() -> Level:
 
     return Level(
         level_id = "Level2",
-        display_name = "The Backyard 2",
+        display_name = "In the Park",
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(150, 450),
             velocity=pygame.Vector2(0, 0),
@@ -127,5 +127,5 @@ def build_level() -> Level:
         next_level_id = 'Level3',
         # Happy.JPEG is not present in this snapshot; use an existing photo.
         transition_images=("IMG_8958.JPG",),
-        transition_caption='The bluebirds have a story to tell about a barking dog.',
+        transition_caption='You have met the bluebirds. Beware the geese.',
     )

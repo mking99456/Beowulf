@@ -9,8 +9,10 @@ import re
 import sys
 import tempfile
 
+from Config.campaign import LEGACY_LEVEL_ID_MAP
+
 logger = logging.getLogger(__name__)
-SAVE_VERSION = 1
+SAVE_VERSION = 2
 _LEVEL_ID = re.compile(r"Level[1-9][0-9]*\Z")
 
 
@@ -38,7 +40,8 @@ def load_progress() -> SavedProgress | None:
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("Save file must contain a JSON object")
-        if data.get("version") != SAVE_VERSION:
+        stored_version = data.get("version")
+        if stored_version not in (1, SAVE_VERSION):
             raise ValueError("Unsupported save-file version")
         completed = data.get("completed_levels", [])
         next_id = data.get("next_level_id")
@@ -54,6 +57,14 @@ def load_progress() -> SavedProgress | None:
             raise ValueError("Invalid next_level_id")
         if not isinstance(finished, bool) or (not finished and next_id is None):
             raise ValueError("Invalid save progress")
+        if stored_version == 1:
+            # The previous campaign used nonsequential level IDs. A saved
+            # "Level4", for example, means the old Moon level, now Level8.
+            # Translate on read, without modifying progress.json on disk.
+            next_id = LEGACY_LEVEL_ID_MAP.get(next_id) if next_id else None
+            completed = [LEGACY_LEVEL_ID_MAP.get(level, level)
+                         for level in completed]
+            logger.info("Loaded v1 progress using legacy level-ID mapping")
         return SavedProgress(
             next_level_id=next_id,
             completed_levels=tuple(completed),

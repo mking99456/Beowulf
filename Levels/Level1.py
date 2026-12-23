@@ -102,7 +102,7 @@ def build_level() -> Level:
 
     return Level(
         level_id="Level1",
-        display_name="The Backyard",
+        display_name="Enter the Park",
 
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(150, 450),
@@ -116,5 +116,5 @@ def build_level() -> Level:
         required_deliveries=1,
         next_level_id = 'Level2',
         transition_images=("IMG_8709.JPG",),
-        transition_caption='A ball found. A bigger adventure awaits.',
+        transition_caption='One ball found. Your adventure awaits.',
     )

@@ -1,169 +1,105 @@
+"""Act I climax preparation: The Great Goose Flock.
 
-# Levels/Level6.py
+A *single* goodie sack is at the far end. Three American geese jointly guard
+one chicken wing, forming a bark-radius timing puzzle. They scatter with
+staggered takeoffs and different flight angles. A Canada patrol and a
+bark-immune Canada chaser must be handled through movement, not barking.
+"""
 
 import pygame
 
 from Config.config import PLAYER, SCREEN, WORLD
-from Entities import object_factory
-from Entities.Enemy import HomingEnemy, PatrolEnemy, AmericanGooseGuardian
+from Entities import object_factory as objects
+from Entities.Enemy import HomingEnemy, PatrolEnemy
 from Levels.Level import Level, PlayerSpawn
 
-
-WORLD_WIDTH = 3200
+WORLD_WIDTH = 4050
 
 
 def build_level() -> Level:
-    ground_y = SCREEN.height - WORLD.ground_height
-
+    floor = SCREEN.height - WORLD.ground_height
     platforms = pygame.sprite.Group()
-    collectibles = pygame.sprite.Group()
-    safe_zones = pygame.sprite.Group()
     hazards = pygame.sprite.Group()
     creatures = pygame.sprite.Group()
     enemies = pygame.sprite.Group()
+    collectibles = pygame.sprite.Group()
+    safe_zones = pygame.sprite.Group()
 
-    # --------------------------------------------------
-    # 1. The chicken wing, guarded by a bird
-    # --------------------------------------------------
-
-    wing = object_factory.make_chicken_wing(
-        name="Prize Chicken Wing",
-        position=(600, ground_y - 40),  # Wing rests on ground.
+    # SECTION A — Three dangerous white geese guard the SAME chicken wing.
+    # All three must be frightened before the item can be collected.
+    # Beowulf can reach all three with one carefully placed 250 px bark.
+    wing = objects.make_chicken_wing(
+        name="Goose Flock Chicken Wing", position=(800, floor - 40),
     )
     collectibles.add(wing)
 
-    creatures.add(
-        AmericanGooseGuardian(
-            name="American Goose Wing Guardian",
-            position=(632, ground_y - 42),
+    for index, (x, bias, delay, flight_speed) in enumerate((
+        (690, 0.25, 0.00, 310.0),
+        (765, 0.75, 0.13, 350.0),
+        (840, 1.35, 0.27, 390.0),
+    ), start=1):
+        enemies.add(PatrolEnemy(
+            name=f"Flock Guardian {index}", species="american",
+            position=(x, floor - 42),
+            patrol_min_x=x, patrol_max_x=x + 1,
+            stationary=True, speed=0, direction=-1,
             guarded_item=wing,
-            facing_direction=-1,
-            flee_speed=300.0,
-        )
-    )
+            flee_speed=flight_speed, flee_duration=1.8,
+            flee_upward_bias=bias, takeoff_delay=delay,
+        ))
 
-    # --------------------------------------------------
-    # 2. Patrolling enemy and elevated bypass
-    # --------------------------------------------------
+    # SECTION B — The bridge's Canada goose cannot be barked away.
+    bridge_y = floor - 155
+    platforms.add(objects.make_platform(
+        name="Canada Bridge", position=(1290, bridge_y),
+        width=480, height=25, color="slategray", restitution=0.0,
+    ))
+    hazards.add(objects.make_hazard(
+        name="Mud Below the Bridge", position=(1410, floor - 42),
+        width=210, height=42,
+    ))
+    enemies.add(PatrolEnemy(
+        name="Canada Bridge Patrol", species="canada",
+        position=(1510, bridge_y - 42),
+        patrol_min_x=1340, patrol_max_x=1670,
+        speed=175.0, direction=-1,
+    ))
 
-    # Raised patrol walkway
-    patrol_platform_y = ground_y - 155
-    patrol_enemy_height = 42
+    # SECTION C — A harmless-looking open approach ends in a Canada chase.
+    # Barking is a trap here: it locks Beowulf in place but cannot help.
+    enemies.add(HomingEnemy(
+        name="Market Canada Chaser", species="canada",
+        position=(2590, floor - 130),
+        speed=350.0, detection_radius=490.0,
+    ))
 
-    platforms.add(
-        object_factory.make_platform(
-            name="Patrol Walkway",
-            position=(1120, patrol_platform_y),
-            width=380,
-            height=25,
-            color="gray",
-            restitution=0.0,
-        )
-    )
-
-    enemies.add(
-        PatrolEnemy(
-            name="Park Patrol",
-            species="canada",
-            position=(
-                1240,
-                patrol_platform_y - patrol_enemy_height,
-            ),
-            patrol_min_x=1155,
-            patrol_max_x=1425,  # Full 100px goose stays on walkway.
-            speed=175.0,
-            direction=-1,
-        )
-    )
-
-    # --------------------------------------------------
-    # 3. Mud crossing
-    # --------------------------------------------------
-
-    hazards.add(
-        object_factory.make_hazard(
-            name="Deep Mud",
-            position=(1790, ground_y - 45),
-            width=155,
-            height=45,
-        )
-    )
-
-    platforms.add(
-        object_factory.make_platform(
-            name="Mud Bridge",
-            position=(1710, ground_y - 145),
-            width=315,
-            height=25,
-            color="slategray",
-            restitution=0.0,
-        )
-    )
-
-    # --------------------------------------------------
-    # 4. Homing enemy that must be frightened away
-    # --------------------------------------------------
-
-    enemies.add(
-        HomingEnemy(
-            name="Park Pursuer",
-            species="american",
-            position=(2360, ground_y - 175),
-            speed=320.0,
-            detection_radius=560.0,
-            flee_speed=600.0,
-            flee_duration=1.5,
-            scareable_by_bark=True
-        )
-    )
-
-    # --------------------------------------------------
-    # 5. Final delivery
-    # --------------------------------------------------
-
-    safe_zones.add(
-        object_factory.make_safe_zone(
-            name="Park Exit",
-            position=(2950, ground_y - 100),
-            width=120,
-            height=100,
-            color="forestgreen",
-        )
-    )
+    # SECTION D — Carry the wing over a final mud trap to the single sack.
+    hazards.add(objects.make_hazard(
+        name="Final Market Mud", position=(3380, floor - 42),
+        width=165, height=42,
+    ))
+    platforms.add(objects.make_platform(
+        name="Final Mud Ledge", position=(3330, floor - 145),
+        width=275, height=25, color="gray", restitution=0.0,
+    ))
+    safe_zones.add(objects.make_safe_zone(
+        name="Market Goodie Sack", position=(3820, floor - 100),
+        width=120, height=100,
+    ))
 
     return Level(
-        level_id="Level6",
-        display_name="The Great Chicken Wing Escape",
-
+        level_id="Level6", display_name="The Great Goose Flock",
         player_spawn=PlayerSpawn(
-            position=pygame.Vector2(
-                110,
-                ground_y - PLAYER.height,
-            ),
-            velocity=pygame.Vector2(0, 0),
+            position=pygame.Vector2(115, floor - PLAYER.height),
             facing_direction=1,
         ),
-
-        world_size=pygame.Vector2(
-            WORLD_WIDTH,
-            SCREEN.height,
-        ),
-
-        platforms=platforms,
-        collectibles=collectibles,
-        safe_zones=safe_zones,
-        hazards=hazards,
-        creatures=creatures,
-        enemies=enemies,
-
-        required_deliveries=1,
-        next_level_id='Level10',
-        #background_id="day",
-        background_id="building",
-        background_scroll_factor=0.30,
-        background_offset=(0, -7),
-        
-
-        transition_caption='The white geese scatter, but not every goose is afraid.',
-        transition_images=('IMG_8685.JPG', 'IMG_8958.JPG'),
+        world_size=pygame.Vector2(WORLD_WIDTH, SCREEN.height),
+        platforms=platforms, hazards=hazards,
+        creatures=creatures, enemies=enemies,
+        collectibles=collectibles, safe_zones=safe_zones,
+        required_deliveries=1, next_level_id="Level7",
+        background_id="building2", background_scroll_factor=0.25,
+        background_offset=(80, -7),
+        transition_images=("IMG_8685.JPG", "IMG_8958.JPG"),
+        transition_caption="The whole flock took flight. One challenge remains...",
     )

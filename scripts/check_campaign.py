@@ -23,11 +23,13 @@ def level_kwargs(level_id):
 
 
 def main():
-    assert len(CAMPAIGN_ORDER) == len(set(CAMPAIGN_ORDER)) == 14
+    assert CAMPAIGN_ORDER == tuple(f"Level{i}" for i in range(1, 16))
     for index, level_id in enumerate(CAMPAIGN_ORDER):
         kw = level_kwargs(level_id)
         expected_next = (CAMPAIGN_ORDER[index + 1]
                          if index + 1 < len(CAMPAIGN_ORDER) else None)
+        actual_id = ast.literal_eval(kw["level_id"])
+        assert actual_id == level_id, (level_id, actual_id)
         actual_next = ast.literal_eval(kw["next_level_id"])
         assert actual_next == expected_next, (level_id, actual_next, expected_next)
         photos = ast.literal_eval(kw["transition_images"])
@@ -37,7 +39,7 @@ def main():
         caption = ast.literal_eval(kw["transition_caption"])
         assert caption.strip(), f"{level_id}: no caption"
         print(f"{level_id} -> {actual_next or 'Complete'}: {len(photos)} photo(s)")
-    assert set(CHAPTER_STARTS) == {"Level1", "Level4", "Level9"}
+    assert set(CHAPTER_STARTS) == {"Level1", "Level8", "Level11"}
     print("Campaign chain, chapter starts, captions and photographs: OK")
 
 

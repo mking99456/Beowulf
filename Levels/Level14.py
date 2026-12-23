@@ -115,9 +115,9 @@ def build_level() -> Level:
         platforms=platforms, hazards=hazards,
         creatures=creatures, enemies=enemies,
         collectibles=collectibles, safe_zones=safe_zones,
-        required_deliveries=1, next_level_id=None,
+        required_deliveries=1, next_level_id="Level15",
         background_id="building", background_scroll_factor=0.12,
         background_offset=(175, -7),
         transition_images=("IMG_9267.JPG", "IMG_6855.JPG"),
-        transition_caption='Beowulf brought the last goodie home. Adventure complete!',
+        transition_caption='The goodies are safe... but the biggest goose is still ahead!',
     )
