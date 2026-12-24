@@ -92,15 +92,15 @@ def build_level() -> Level:
     ))
 
     decorations.add(objects.make_rock(
-        name="Customs Rock Left", position=(790, floor - 68),
+        name="Customs Rock Left", position=(790, floor - 68 + 2),
         width=185, height=68,
     ))
     decorations.add(objects.make_rock(
-        name="Customs Rock Mid", position=(1735, floor - 70),
+        name="Customs Rock Mid", position=(1735, floor - 76 + 2),
         width=205, height=76,
     ))
     decorations.add(objects.make_rock(
-        name="Customs Rock Exit", position=(3075, floor - 72),
+        name="Customs Rock Exit", position=(3075, floor - 80 + 2),
         width=220, height=80,
     ))
 

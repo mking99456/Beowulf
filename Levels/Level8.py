@@ -1,7 +1,7 @@
 import pygame
 
 from Levels.Level import Level, PlayerSpawn
-from Config.config import MOON_PHYSICS_OVERRIDES
+from Config.config import MOON_PHYSICS_OVERRIDES, SCREEN, WORLD
 from Entities import object_factory
 
 
@@ -12,6 +12,7 @@ def build_level() -> Level:
     hazards = pygame.sprite.Group()
     enemies = pygame.sprite.Group()
     decorations = pygame.sprite.Group()
+    floor = SCREEN.height - WORLD.ground_height
 
     platforms.add(
         object_factory.make_platform(
@@ -61,7 +62,7 @@ def build_level() -> Level:
     decorations.add(
         object_factory.make_rock(
             name="Moon Rock A",
-            position=(630, 580),
+            position=(630, floor - 70 + 2),
             width=190,
             height=70,
         )
@@ -69,7 +70,7 @@ def build_level() -> Level:
     decorations.add(
         object_factory.make_rock(
             name="Moon Rock B",
-            position=(905, 590),
+            position=(905, floor - 62 + 2),
             width=165,
             height=62,
         )

@@ -57,15 +57,19 @@ def _build_rock_frames(
     source_image: pygame.Surface,
     size: tuple[int, int],
 ) -> list[pygame.Surface]:
-    base = _resize_image(source_image, size)
-    offsets = (0, -2, -1, 0, 1, 0)
+    """Very subtle rock motion, with the bottom edge fixed to the floor.
+
+    An earlier vertical bob (0, -2, -1...) made these lunar props appear
+    to hover. A tiny height variation retains animation while anchoring
+    every frame's opaque bottom row to the same world coordinate.
+    """
     frames = []
-
-    for y_offset in offsets:
+    for inset in (0, 1, 2, 1, 0, 1):
+        current_height = max(1, size[1] - inset)
+        resized = _resize_image(source_image, (size[0], current_height))
         frame = _make_canvas(size)
-        frame.blit(base, (0, y_offset))
+        frame.blit(resized, (0, size[1] - current_height))
         frames.append(frame)
-
     return frames
 
 

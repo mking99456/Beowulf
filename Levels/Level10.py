@@ -117,15 +117,15 @@ def build_level() -> Level:
     ))
 
     decorations.add(objects.make_rock(
-        name="Walkway Rock Alpha", position=(775, floor - 74),
+        name="Walkway Rock Alpha", position=(775, floor - 70 + 2),
         width=180, height=70,
     ))
     decorations.add(objects.make_rock(
-        name="Walkway Rock Beta", position=(2525, floor - 72),
+        name="Walkway Rock Beta", position=(2525, floor - 78 + 2),
         width=215, height=78,
     ))
     decorations.add(objects.make_rock(
-        name="Walkway Rock Gamma", position=(3800, floor - 76),
+        name="Walkway Rock Gamma", position=(3800, floor - 72 + 2),
         width=190, height=72,
     ))
 
