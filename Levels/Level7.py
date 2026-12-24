@@ -60,7 +60,7 @@ def build_level() -> Level:
     
     return Level(
         level_id="Level7",
-        display_name="Big world!",
+        display_name="One Goose",
 
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(100, 150),

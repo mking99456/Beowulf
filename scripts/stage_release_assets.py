@@ -67,9 +67,17 @@ def stage(output_dir: Path, *, allow_missing: bool = False):
     required = {Path(name) for name in STATIC_IMAGES}
     required.update(Path("Image/Intermissions") / name for name in referenced_photos())
 
-    for folder_name in ("opening_frames", "boss_intro_frames"):
-        frame_dir = ROOT / "Image" / "Cutscenes" / folder_name
-        required.update(p.relative_to(ROOT) for p in frame_dir.glob("frame_*.png"))
+    opening_dir = ROOT / "Image" / "Cutscenes" / "opening_frames"
+    required.update(p.relative_to(ROOT) for p in opening_dir.glob("frame_*.png"))
+
+    # The pre-boss sequence is now shipped as a required part of the story.
+    # Do not silently omit the entire animation if a fresh clone is missing
+    # its exported frames (the old optional hook allowed this).
+    boss_frames_dir = Path("Image") / "Cutscenes" / "boss_intro_frames"
+    required.update(
+        boss_frames_dir / f"frame_{index:03d}.png"
+        for index in range(50)
+    )
 
     missing = []
     count = 0
@@ -91,7 +99,11 @@ def stage(output_dir: Path, *, allow_missing: bool = False):
         for item in missing:
             print("  -", item)
         if not allow_missing:
-            raise SystemExit("Assets missing: add them before shipping a Windows release")
+            raise SystemExit(
+                "Assets missing: add them before shipping a Windows release. "
+                "For the boss cutscene run scripts/split_ending_cutscene.py "
+                "and commit the boss_intro_frames PNGs."
+            )
 
 
 def main():

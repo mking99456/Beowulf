@@ -246,6 +246,11 @@ class Application:
         self._launch_game(
             checkpoint, progress.completed_levels, from_save=True,
         )
+        # When Continue enters the final boss directly (for example after
+        # saving at the Level 14 boundary), introduce the boss before play.
+        # The transition from Level 14 already uses this same cutscene hook.
+        if checkpoint == "Level15":
+            self._maybe_start_boss_cutscene()
 
     def _update_opening_cutscene(self, dt, events):
         for event in events:
@@ -265,17 +270,34 @@ class Application:
         self.cutscene.draw(self.screen)
 
     def _maybe_start_boss_cutscene(self) -> bool:
-        """Play the optional pre-boss cutscene once its frames are supplied.
+        """Introduce Level 15 with the exported ending-cutscene artwork.
 
-        Expected: Image/Cutscenes/boss_intro_frames/frame_000.png, ...
-        Absent artwork means normal gameplay starts without an error.
+        Source art: Image/Cutscenes/ending_cutscene.png (50 frames).
+        Exported art: Image/Cutscenes/boss_intro_frames/frame_000.png, ...
+        The Windows asset-staging check requires all 50 numbered PNGs.
         """
         folder = (Path(__file__).resolve().parent
                   / "Image" / "Cutscenes" / "boss_intro_frames")
-        if not any(folder.glob("frame_*.png")):
+        frames = sorted(folder.glob("frame_*.png"))
+        if not frames:
+            logger.warning(
+                "Boss introduction frames not found in %s. "
+                "Run scripts/split_ending_cutscene.py to export them.", folder,
+            )
+            return False
+        if len(frames) != 50 or any(
+            not (folder / f"frame_{i:03d}.png").is_file()
+            for i in range(50)
+        ):
+            logger.warning(
+                "Boss introduction has %s frames but requires all 50 "
+                "consecutive frame_000.png through frame_049.png; "
+                "skipping incomplete cutscene.", len(frames),
+            )
             return False
         self.cutscene = CutscenePlayer(frames_dir=folder, fps=6.5)
         self.set_state(ApplicationState.BOSS_CUTSCENE)
+        logger.info("Playing pre-boss cutscene (%s frames)", len(frames))
         return True
 
     def _update_boss_cutscene(self, dt, events):
