@@ -16,6 +16,7 @@ from enum import Enum, auto
 from Utilities.camera import Camera
 from Entities.Dog import ActionState
 from Utilities.level_label import draw_level_label
+from Utilities.ui_font import ui_font
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class Game:
             self.screen.get_size(), pygame.SRCALPHA
         )
         self._faint_overlay.fill((0, 0, 0, 130))
-        faint_font = pygame.font.Font(None, 64)
+        faint_font = ui_font(56, bold=True)
         self._faint_text = faint_font.render("Beowulf fainted!", True, "white")
 
         self.load_level(starting_level_id)

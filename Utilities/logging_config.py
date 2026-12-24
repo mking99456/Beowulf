@@ -1,20 +1,36 @@
 from __future__ import annotations
 
 import logging
+import os
+import sys
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
+
+def _default_log_directory() -> Path:
+    """Writable on Windows even when installed under Program Files."""
+    if sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Logs"
+    else:
+        base = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
+    return base / "TheAdventuresOfBeowulf" / "logs"
+
 
 def configure_logging(
     *,
     log_level: int = logging.INFO,
-    log_directory: str | Path = "logs",
+    log_directory: str | Path | None = None,
 ) -> None:
     """
     Configure application-wide logging.
 
     Call this exactly once, before constructing Application or Game.
     """
-    log_directory = Path(log_directory)
+    log_directory = (
+        _default_log_directory() if log_directory is None
+        else Path(log_directory)
+    )
     log_directory.mkdir(parents=True, exist_ok=True)
 
     log_path = log_directory / "beowulf.log"

@@ -1,19 +1,17 @@
 """Pixel-style Options / Controls page for The Adventures of Beowulf.
 
-Uses only pygame; no additional font or image asset is required.
-Draws to a small virtual canvas and enlarges it without smoothing for
-an intentionally retro, pixelated appearance.
+Draws to a small virtual canvas and enlarges it without smoothing,
+with optional Chakra Petch text for legibility.
 
 Keyboard descriptions match input.py (December 2026).
 """
 
 from __future__ import annotations
 
-from functools import lru_cache
-
 import pygame
 
 from Utilities.save_progress import SavedProgress, save_file_path
+from Utilities.ui_font import ui_font
 
 
 # A 2x enlargement produces a crisp 1280 x 720 screen.
@@ -31,12 +29,9 @@ CREAM = (250, 242, 224)
 WHITE = (255, 255, 255)
 
 
-@lru_cache(maxsize=16)
 def _font(size: int, bold: bool = False) -> pygame.font.Font:
-    """Default Pygame font, rendered un-antialiased at low resolution."""
-    result = pygame.font.Font(None, size)
-    result.set_bold(bold)
-    return result
+    """Unified UI font at the 640x360 design resolution."""
+    return ui_font(size, bold=bold)
 
 
 def _text(
@@ -49,7 +44,7 @@ def _text(
     color: tuple[int, int, int] = CREAM,
     bold: bool = False,
 ) -> None:
-    surface = _font(size, bold).render(value, False, color)
+    surface = _font(size, bold).render(value, True, color)
     canvas.blit(surface, (x, y))
 
 

@@ -1,0 +1,703 @@
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore
++++ b/.gitignore
+@@ -3,3 +3,9 @@
+ *.zip
+ __pycache__/
+ *.py[cod]
++logs/
++build/
++dist/
++*.spec
++*.log
++*.log.*
+diff --git a/Config/campaign.py b/Config/campaign.py
+--- a/Config/campaign.py
++++ b/Config/campaign.py
+@@ -47,7 +47,7 @@
+         (216, 160, 105), (84, 198, 215),
+     ),
+     Chapter(
+-        "II", ("BEOWULF'S", "MOON DREAM"),
++        "II", ("BEOWULF'S DREAM",),
+         "Even in his dreams, the geese find him.", "Level8",
+         (25, 37, 78), (145, 204, 232),
+     ),
+diff --git a/application.py b/application.py
+--- a/application.py
++++ b/application.py
+@@ -16,6 +16,7 @@
+ from Utilities.options_screen import draw_options_screen
+ from Utilities.chapter_screen import draw_chapter_screen
+ from Utilities.level_label import draw_level_label
++from Utilities.ui_font import ui_font
+ from Config.campaign import CHAPTER_STARTS, next_uncompleted_level, resume_level
+ 
+ from Utilities.sprite_menu import SpriteMenu
+@@ -198,13 +199,11 @@
+     def _update_chapter_announcement(self, dt, events):
+         for event in events:
+             if (event.type == pygame.KEYDOWN and
+-                    event.key in (pygame.K_RETURN, pygame.K_SPACE)):
++                    event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)):
+                 self.set_state(ApplicationState.PLAYING)
+                 return
++        # The chapter card remains visible until Enter or Space is pressed.
+         self.chapter_elapsed += max(0.0, dt)
+-        if self.chapter_elapsed >= 3.4:
+-            self.set_state(ApplicationState.PLAYING)
+-            return
+         draw_chapter_screen(self.screen, self.chapter, self.chapter_elapsed)
+         pygame.display.flip()
+ 
+@@ -232,8 +231,10 @@
+         checkpoint = resume_level(progress)
+         if checkpoint is None:
+             return
+-        level_file = Path(__file__).resolve().parent / "Levels" / f"{checkpoint}.py"
+-        if not level_file.is_file():
++        # Levels are imported dynamically. In a frozen Windows build the
++        # modules live in PyInstaller's Python archive, not loose .py files.
++        from importlib.util import find_spec
++        if find_spec(f"Levels.{checkpoint}") is None:
+             logger.warning("Saved level %s is not installed", checkpoint)
+             return
+         if checkpoint != progress.next_level_id:
+@@ -428,7 +429,7 @@
+ 
+         # Retain access to the separate Options screen without changing
+         # the hand-drawn 3-choice menu artwork.
+-        hint_font = pygame.font.Font(None, 27)
++        hint_font = ui_font(27)
+         hint = hint_font.render(
+             "UP/DOWN: CHOOSE   ENTER: SELECT   O: OPTIONS", False, "white"
+         )
+@@ -608,15 +609,9 @@
+         # Text overlay
+         # -------------------------------------------------
+ 
+-        title_font = pygame.font.Font(
+-            None,
+-            56,
+-        )
+-
+-        body_font = pygame.font.Font(
+-            None,
+-            32,
+-        )
++        title_font = ui_font(56, bold=True)
++
++        body_font = ui_font(32)
+ 
+         # Put a translucent backing behind the bottom text
+         # so it remains readable over bright photos.
+@@ -755,16 +750,16 @@
+         banner.fill((0, 0, 0, 175))
+         self.screen.blit(banner, (0, height - banner_height))
+ 
+-        title = pygame.font.Font(None, 56).render(
++        title = ui_font(56, bold=True).render(
+             "Adventure Complete!", True, "white"
+         )
+         self.screen.blit(title, title.get_rect(center=(width // 2, height - banner_height + 37)))
+ 
+         caption = self.level_complete_caption or "Beowulf made it home!"
+-        subtitle = pygame.font.Font(None, 29).render(caption, True, "white")
++        subtitle = ui_font(29).render(caption, True, "white")
+         self.screen.blit(subtitle, subtitle.get_rect(center=(width // 2, height - banner_height + 82)))
+ 
+-        prompt = pygame.font.Font(None, 28).render(
++        prompt = ui_font(28).render(
+             "Enter: Main menu    Esc: Quit", True, "white"
+         )
+         self.screen.blit(prompt, prompt.get_rect(center=(width // 2, height - 25)))
+@@ -777,8 +772,8 @@
+     ):
+         self.screen.fill("black")
+ 
+-        title_font = pygame.font.Font(None, 72)
+-        body_font = pygame.font.Font(None, 36)
++        title_font = ui_font(72, bold=True)
++        body_font = ui_font(36)
+ 
+         title_surface = title_font.render(
+             title,
+diff --git a/game.py b/game.py
+--- a/game.py
++++ b/game.py
+@@ -16,6 +16,7 @@
+ from Utilities.camera import Camera
+ from Entities.Dog import ActionState
+ from Utilities.level_label import draw_level_label
++from Utilities.ui_font import ui_font
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -56,7 +57,7 @@
+             self.screen.get_size(), pygame.SRCALPHA
+         )
+         self._faint_overlay.fill((0, 0, 0, 130))
+-        faint_font = pygame.font.Font(None, 64)
++        faint_font = ui_font(56, bold=True)
+         self._faint_text = faint_font.render("Beowulf fainted!", True, "white")
+ 
+         self.load_level(starting_level_id)
+diff --git a/Entities/Boss.py b/Entities/Boss.py
+--- a/Entities/Boss.py
++++ b/Entities/Boss.py
+@@ -13,6 +13,7 @@
+ from pathlib import Path
+ 
+ import pygame
++from Utilities.ui_font import ui_font
+ 
+ from Entities.Enemy import GooseSpecies, HomingEnemy, PatrolEnemy
+ from Utilities.animation import load_horizontal_spritesheet
+@@ -199,7 +200,7 @@
+         self.canada_count = 0
+         self.hits = 0
+         self._seen_scared = set()
+-        self._hud_font = pygame.font.Font(None, 29)
++        self._hud_font = ui_font(26, bold=True)
+         self._hud_title = None
+         self._hud_hp = None
+ 
+diff --git a/Utilities/chapter_screen.py b/Utilities/chapter_screen.py
+--- a/Utilities/chapter_screen.py
++++ b/Utilities/chapter_screen.py
+@@ -1,6 +1,7 @@
+ """Small, pixel-style chapter cards shown between the game's story acts."""
+ 
+ import pygame
++from Utilities.ui_font import ui_font
+ 
+ # Draw at half resolution and enlarge with nearest-neighbor scaling.
+ VIRTUAL_SIZE = (640, 360)
+@@ -26,10 +27,10 @@
+         pygame.draw.rect(canvas, chapter.accent_color, (x, 23, 13, 9))
+         pygame.draw.rect(canvas, chapter.accent_color, (x, 328, 13, 9))
+ 
+-    label = pygame.font.Font(None, 40)
+-    title = pygame.font.Font(None, 52)
+-    subtitle = pygame.font.Font(None, 27)
+-    prompt = pygame.font.Font(None, 24)
++    label = ui_font(40, bold=True)
++    title = ui_font(49, bold=True)
++    subtitle = ui_font(27)
++    prompt = ui_font(24)
+     _centered(canvas, f"ACT {chapter.number}", label, w // 2, 71, CREAM)
+ 
+     top = 126 if len(chapter.title_lines) == 2 else 143
+@@ -39,9 +40,9 @@
+ 
+     _centered(canvas, chapter.subtitle, subtitle, w // 2, 244, CREAM)
+ 
+-    # Blink at a slow cadence; auto-advances regardless of input.
++    # Blink at a slow cadence; only keyboard input advances the card.
+     if int(elapsed * 2.5) % 2 == 0:
+-        _centered(canvas, "ENTER / SPACE TO SKIP", prompt, w // 2, 287, CREAM)
++        _centered(canvas, "PRESS ENTER OR SPACE TO CONTINUE", prompt, w // 2, 287, CREAM)
+ 
+     scaled = pygame.transform.scale(canvas, screen.get_size())
+     screen.blit(scaled, (0, 0))
+diff --git a/Utilities/level_label.py b/Utilities/level_label.py
+--- a/Utilities/level_label.py
++++ b/Utilities/level_label.py
+@@ -5,6 +5,7 @@
+ import pygame
+ 
+ from Config.campaign import CAMPAIGN_ORDER
++from Utilities.ui_font import ui_font
+ 
+ INK = (26, 24, 28)
+ BROWN = (105, 57, 47)
+@@ -21,18 +22,18 @@
+     except ValueError:
+         number_text = level_id.upper()  # Also supports development-only levels.
+ 
+-    number_font = pygame.font.Font(None, 27)
+-    name_font = pygame.font.Font(None, 32)
++    number_font = ui_font(22, bold=True)
++    name_font = ui_font(25, bold=True)
+     number = number_font.render(number_text, False, CYAN)
+     name = name_font.render(display_name, False, CREAM)
+     width = max(number.get_width(), name.get_width()) + 24
+-    height = 64
++    height = 73
+     label = pygame.Surface((width, height), pygame.SRCALPHA)
+     pygame.draw.rect(label, BROWN, (0, 0, width, height))
+     pygame.draw.rect(label, CREAM, (3, 3, width - 6, height - 6), 2)
+     pygame.draw.rect(label, INK, (7, 7, width - 14, height - 14))
+     label.blit(number, (12, 7))
+-    label.blit(name, (12, 32))
++    label.blit(name, (12, 36))
+     return label
+ 
+ 
+diff --git a/Utilities/options_screen.py b/Utilities/options_screen.py
+--- a/Utilities/options_screen.py
++++ b/Utilities/options_screen.py
+@@ -1,19 +1,17 @@
+ """Pixel-style Options / Controls page for The Adventures of Beowulf.
+ 
+-Uses only pygame; no additional font or image asset is required.
+-Draws to a small virtual canvas and enlarges it without smoothing for
+-an intentionally retro, pixelated appearance.
++Draws to a small virtual canvas and enlarges it without smoothing,
++with optional Chakra Petch text for legibility.
+ 
+ Keyboard descriptions match input.py (December 2026).
+ """
+ 
+ from __future__ import annotations
+ 
+-from functools import lru_cache
+-
+ import pygame
+ 
+ from Utilities.save_progress import SavedProgress, save_file_path
++from Utilities.ui_font import ui_font
+ 
+ 
+ # A 2x enlargement produces a crisp 1280 x 720 screen.
+@@ -31,12 +29,9 @@
+ WHITE = (255, 255, 255)
+ 
+ 
+-@lru_cache(maxsize=16)
+ def _font(size: int, bold: bool = False) -> pygame.font.Font:
+-    """Default Pygame font, rendered un-antialiased at low resolution."""
+-    result = pygame.font.Font(None, size)
+-    result.set_bold(bold)
+-    return result
++    """Unified UI font at the 640x360 design resolution."""
++    return ui_font(size, bold=bold)
+ 
+ 
+ def _text(
+@@ -49,7 +44,7 @@
+     color: tuple[int, int, int] = CREAM,
+     bold: bool = False,
+ ) -> None:
+-    surface = _font(size, bold).render(value, False, color)
++    surface = _font(size, bold).render(value, True, color)
+     canvas.blit(surface, (x, y))
+ 
+ 
+diff --git a/Utilities/player_coordinates.py b/Utilities/player_coordinates.py
+--- a/Utilities/player_coordinates.py
++++ b/Utilities/player_coordinates.py
+@@ -1,9 +1,10 @@
+ import pygame
+ from Config.config import PLAYER, SCREEN
++from Utilities.ui_font import ui_font
+ 
+ def display_player_coordinates(screen,player):
+     """Display the player's coordinates on the screen."""
+-    font = pygame.font.SysFont("Arial", SCREEN.fontsize)
++    font = ui_font(SCREEN.fontsize)
+     x, y = player.position
+     coord_text = f"Player Coordinates: ({x:.2f}, {y:.2f})"
+     text_surface = font.render(coord_text, True, (0, 0, 0))
+diff --git a/Utilities/logging_config.py b/Utilities/logging_config.py
+--- a/Utilities/logging_config.py
++++ b/Utilities/logging_config.py
+@@ -1,20 +1,36 @@
+ from __future__ import annotations
+ 
+ import logging
++import os
++import sys
+ from pathlib import Path
+ from logging.handlers import RotatingFileHandler
++
++def _default_log_directory() -> Path:
++    """Writable on Windows even when installed under Program Files."""
++    if sys.platform == "win32":
++        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
++    elif sys.platform == "darwin":
++        base = Path.home() / "Library" / "Logs"
++    else:
++        base = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
++    return base / "TheAdventuresOfBeowulf" / "logs"
++
+ 
+ def configure_logging(
+     *,
+     log_level: int = logging.INFO,
+-    log_directory: str | Path = "logs",
++    log_directory: str | Path | None = None,
+ ) -> None:
+     """
+     Configure application-wide logging.
+ 
+     Call this exactly once, before constructing Application or Game.
+     """
+-    log_directory = Path(log_directory)
++    log_directory = (
++        _default_log_directory() if log_directory is None
++        else Path(log_directory)
++    )
+     log_directory.mkdir(parents=True, exist_ok=True)
+ 
+     log_path = log_directory / "beowulf.log"
+diff --git a/Utilities/ui_font.py b/Utilities/ui_font.py
+new file mode 100644
+--- /dev/null
++++ b/Utilities/ui_font.py
+@@ -0,0 +1,34 @@
++"""Single font choice for Beowulf's text-based UI.
++
++Chakra Petch is recommended for its readable, squared, retro-friendly forms.
++Place regular and bold TTFs in project/Fonts/ to enable it.  If the files
++are absent, use Pygame's packaged default rather than a platform-dependent
++system font.  No font files are distributed with this code update.
++"""
++
++from functools import lru_cache
++from pathlib import Path
++
++import pygame
++
++FONT_DIR = Path(__file__).resolve().parents[1] / "Fonts"
++REGULAR = FONT_DIR / "ChakraPetch-Regular.ttf"
++BOLD = FONT_DIR / "ChakraPetch-Bold.ttf"
++
++
++@lru_cache(maxsize=64)
++def ui_font(size: int, *, bold: bool = False) -> pygame.font.Font:
++    if size < 1:
++        raise ValueError("Font size must be positive")
++    path = BOLD if bold else REGULAR
++    if path.is_file():
++        return pygame.font.Font(str(path), size)
++    if bold and REGULAR.is_file():
++        font = pygame.font.Font(str(REGULAR), size)
++        font.set_bold(True)
++        return font
++    # Bundled with Pygame, independent of fonts installed on Windows.
++    font = pygame.font.Font(None, size)
++    if bold:
++        font.set_bold(True)
++    return font
+diff --git a/scripts/stage_release_assets.py b/scripts/stage_release_assets.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/stage_release_assets.py
+@@ -0,0 +1,109 @@
++"""Stage only runtime image assets for a Windows/PyInstaller release.
++
++Usage: python scripts/stage_release_assets.py
++
++This deliberately leaves original Pixelorama/Blender sources, unused art,
++archive ZIPs, raw cutscene strip, and unreferenced intermission photos in the
++source tree. It does NOT delete anything.
++"""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import shutil
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++
++STATIC_IMAGES = (
++    "Image/Background/building_background.png",
++    "Image/Background/building_background2.png",
++    "Image/Background/moonlevelbackground.png",
++    "Image/Beowulf/bark.png",
++    "Image/Beowulf/jump3.png",
++    "Image/Beowulf/walk2.png",
++    "Image/Beowulf/walk_carry.png",
++    "Image/Item/drumstickchickin.png",
++    "Image/Item/moonlevelhelmet.png",
++    "Image/Item/rock.png",
++    "Image/Item/tennis_ball.png",
++    "Image/Misc/SACK.png",
++    "Image/Misc/sun.png",
++    "Image/Screens/menuscreen.png",
++    "Image/Screens/menuscreen_buttons.png",
++    "Image/Screens/paused_menu.png",
++    "Image/Sprite/American_Geese.png",
++    "Image/Sprite/Patroling_goose.png",
++    "Image/Sprite/Patrolling_canadian_goose.png",
++    "Image/Sprite/bluebird.png",
++    "Image/Sprite/homing_amercian_bird.png",
++    "Image/Sprite/homing_goose.png",
++)
++
++
++def referenced_photos():
++    """Read literal transition_images tuples from current level definitions."""
++    photos = {"Party_Hat.JPEG"}
++    for path in sorted((ROOT / "Levels").glob("Level[0-9]*.py")):
++        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
++        for node in ast.walk(tree):
++            if isinstance(node, ast.keyword) and node.arg == "transition_images":
++                try:
++                    values = ast.literal_eval(node.value)
++                except (ValueError, TypeError):
++                    raise RuntimeError(f"Nonliteral photo references in {path}")
++                for photo in values:
++                    photos.add(photo)
++    return sorted(photos)
++
++
++def stage(output_dir: Path, *, allow_missing: bool = False):
++    output_dir = output_dir.resolve()
++    source_root = ROOT.resolve()
++    if output_dir == source_root or source_root in output_dir.parents and output_dir.name == "Image":
++        raise ValueError("Don't overwrite the source Image folder")
++
++    required = {Path(name) for name in STATIC_IMAGES}
++    required.update(Path("Image/Intermissions") / name for name in referenced_photos())
++
++    for folder_name in ("opening_frames", "boss_intro_frames"):
++        frame_dir = ROOT / "Image" / "Cutscenes" / folder_name
++        required.update(p.relative_to(ROOT) for p in frame_dir.glob("frame_*.png"))
++
++    missing = []
++    count = 0
++    size = 0
++    for relative in sorted(required):
++        src = ROOT / relative
++        if not src.is_file():
++            missing.append(str(relative))
++            continue
++        dest = output_dir / relative
++        dest.parent.mkdir(parents=True, exist_ok=True)
++        shutil.copy2(src, dest)
++        count += 1
++        size += src.stat().st_size
++
++    print(f"Staged {count} runtime images ({size / (1024*1024):.1f} MiB) into {output_dir}")
++    if missing:
++        print("Missing referenced assets:")
++        for item in missing:
++            print("  -", item)
++        if not allow_missing:
++            raise SystemExit("Assets missing: add them before shipping a Windows release")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument(
++        "--output", type=Path,
++        default=ROOT / "build" / "release_assets",
++    )
++    parser.add_argument("--allow-missing", action="store_true")
++    args = parser.parse_args()
++    stage(args.output, allow_missing=args.allow_missing)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/build_windows.ps1 b/scripts/build_windows.ps1
+new file mode 100644
+--- /dev/null
++++ b/scripts/build_windows.ps1
+@@ -0,0 +1,25 @@
++# Run this on a Windows machine from the project directory.
++# Builds an unpacked application folder: dist\Beowulf\Beowulf.exe
++$ErrorActionPreference = 'Stop'
++Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..'))
++
++python -m pip install -r requirements.txt
++python -m pip install pyinstaller
++
++# Fails if a needed photo (including the real birthday-hat photograph) is missing.
++python scripts/stage_release_assets.py
++if ($LASTEXITCODE -ne 0) { throw 'Missing runtime images; correct them before building.' }
++
++$addData = @( '--add-data', 'build\release_assets\Image;Image' )
++
++# If the font was installed locally, include it in the final executable.
++if ((Test-Path 'Fonts\ChakraPetch-Regular.ttf')) {
++    $addData += @( '--add-data', 'Fonts;Fonts' )
++}
++
++python -m PyInstaller --noconfirm --clean --onedir --windowed `
++    --name Beowulf --collect-submodules Levels @addData main.py
++if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed.' }
++
++Write-Host 'Built dist\Beowulf\Beowulf.exe'
++Write-Host 'Ship the entire dist\Beowulf directory, not the exe alone.'
+diff --git a/packaging/Beowulf.iss b/packaging/Beowulf.iss
+new file mode 100644
+--- /dev/null
++++ b/packaging/Beowulf.iss
+@@ -0,0 +1,33 @@
++; Optional Windows installer. Build the PyInstaller dist folder first.
++; Compile with Inno Setup on Windows. Do not ship this file as-is without
++; verifying that all assets, especially Party_Hat.JPEG, are present.
++#define MyAppName "The Adventures of Beowulf"
++#define MyAppVersion "0.1.0"
++#define MyAppExeName "Beowulf.exe"
++
++[Setup]
++AppName={#MyAppName}
++AppVersion={#MyAppVersion}
++DefaultDirName={localappdata}\Programs\The Adventures of Beowulf
++DefaultGroupName={#MyAppName}
++DisableProgramGroupPage=yes
++PrivilegesRequired=lowest
++OutputDir=..\dist\installer
++OutputBaseFilename=Beowulf-Setup-0.1.0
++Compression=lzma
++SolidCompression=yes
++WizardStyle=modern
++UninstallDisplayIcon={app}\{#MyAppExeName}
++
++[Files]
++Source: "..\dist\Beowulf\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
++
++[Icons]
++Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
++Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
++
++[Tasks]
++Name: desktopicon; Description: "Create a &desktop shortcut"; Flags: unchecked
++
++[Run]
++Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+diff --git a/WINDOWS_BUILD_README.md b/WINDOWS_BUILD_README.md
+new file mode 100644
+--- /dev/null
++++ b/WINDOWS_BUILD_README.md
+@@ -0,0 +1,64 @@
++# Build Beowulf for Windows (preliminary distribution)
++
++This project uses Python and Pygame. The simplest reliable first Windows build is a **PyInstaller one-folder application**, followed optionally by an Inno Setup installer.
++
++## 1. Typography
++
++Recommended font: **Chakra Petch**, Regular + Bold (SIL Open Font License 1.1). It has a squared, mildly futuristic / game-like feel, while staying legible in larger bodies of UI text.
++
++Obtain the `.ttf` font files directly from their official public source:
++
++- https://github.com/google/fonts/tree/main/ofl/chakrapetch
++
++Place your own copies at:
++
++```
++Fonts/ChakraPetch-Regular.ttf
++Fonts/ChakraPetch-Bold.ttf
++```
++
++Also read and preserve the font's SIL OFL license notice when you distribute the finished game. **No font files are included with this code update.** Without the optional TTF files, all in-code UI text consistently uses Pygame's included default font, on both Linux and Windows.
++
++The sprite-based title/main/pause menus contain text drawn directly into PNGs, so their typography cannot be changed simply by switching a Python font.
++
++## 2. Prepare on your Windows PC
++
++Install a Windows build of Python (3.12 is a conservative choice for Pygame compatibility), ensure `python` works in PowerShell, and install the code from this update over your current game tree.
++
++Ensure the following source assets exist:
++
++```
++Image/Intermissions/Party_Hat.JPEG
++Image/Cutscenes/opening_frames/frame_000.png  (and remaining frames)
++```
++
++The birthday-hat photo is absent from the current uploaded ZIP, so **add it from your full local project before building**.
++
++Open PowerShell in the project folder and run:
++
++```powershell
++powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
++```
++
++The script installs `requirements.txt` and PyInstaller, stages only runtime images (not art project sources), and builds:
++
++```
++dist/Beowulf/Beowulf.exe
++```
++
++**Run and distribute the whole `dist/Beowulf` folder**, not just `Beowulf.exe`. It should run on Windows without a separate Python installation.
++
++## 3. Optional installer
++
++Install [Inno Setup](https://jrsoftware.org/isinfo.php), then compile `packaging/Beowulf.iss`. It creates `Beowulf-Setup-0.1.0.exe` in `dist/installer/`, installing to the user's local AppData program folder and adding a Start Menu shortcut. Check the installer and uninstall behavior on a clean Windows machine.
++
++## 4. Where user data goes
++
++- Save: `%APPDATA%\TheAdventuresOfBeowulf\progress.json`
++- Logs: `%LOCALAPPDATA%\TheAdventuresOfBeowulf\logs\beowulf.log`
++
++Neither should live inside the installed application folder, so updates and uninstall won't unexpectedly erase the user's save.
++
++## 5. Validation limits
++
++This update has been syntax checked and audited against source-file references. A native Windows executable or installer has **not** been built here. All Windows/Pygame behavior still needs testing on your own machine. The source-file asset staging check currently reports a missing `Party_Hat.JPEG` in the uploaded snapshot.
+diff --git a/PRODUCTION_AUDIT.md b/PRODUCTION_AUDIT.md
+new file mode 100644
+--- /dev/null
++++ b/PRODUCTION_AUDIT.md
+@@ -0,0 +1,65 @@
++# Beowulf: production-readiness and unused-file audit
++
++Based on `dog_platformer_snapshot(20261224-013213).zip`, with a source-level reference scan. **Nothing was deleted.** The release staging script excludes files that are not needed at runtime.
++
++## User-facing changes
++
++- Chapter screens no longer time out. Enter, numpad Enter, or Space advances the act card.
++- Act II is **BEOWULF'S DREAM**. The moon-themed subtitle remains.
++- The in-code text UI uses `Utilities/ui_font.py`, with recommended **Chakra Petch**. See `WINDOWS_BUILD_README.md` to set up the optional Regular and Bold font assets. No font binaries are included in this update.
++- Source spritesheet menus (`Image/Screens/menuscreen*.png`, `paused_menu.png`) have lettering baked into their artwork. To make **those** labels match the new typeface, edit and re-export the original Pixelorama artwork separately.
++
++## Clearly exclude from Windows production bundle
++
++These are source artifacts, not runtime dependencies:
++
++- `Entities/Blender_Files/`, `Entities/Pixelorama_Files/`, `Image/The_BayWolf_game/`
++- All `*.pxo`, `*.blend`, `*.blend1` Pixelorama/Blender source files. Keep them under version control or in an art-source archive.
++- `Image/Cutscenes/opening_cutscene.png`: the large *source strip*. The game actually loads `Image/Cutscenes/opening_frames/frame_*.png`. Keep the source elsewhere for future edits; keep all **130 frames** in the Windows release.
++- Older backup archives / patch bundles: `dog_platformer_snapshot_v2.zip`, `beowulf_final_boss_update/`, `beowulf_boss_spawn_tuning/`, `boss_burst_tuning.patch`.
++- `requirements_old.txt`, `example.py`, `logs/`, `__pycache__/`, `scripts/` (diagnostic/build tools, not runtime), and old project-root duplicate `item_assets.py`.
++- `Image/Background/menuscreen.png` (old copy), `Image/Background/menuscreen.pxo` (source), `Image/Screens/menuscreen.pxo` (source).
++- `Image/Background/Bonnie.png` and both `Image/Background/Great_Salt_Lake.png` and `Image/Misc/Great_Salt_Lake.png` (currently unreferenced in the runtime code).
++- `Image/Sprite/Hummingbird_Bird_Vintage_Art.png`, `Hummingbird_small.png`, `bird.png`, `bird_small.png` (current Bluebird uses `bluebird.png`).
++- Legacy image sprites `Image/Beowulf/walk.png`, `jump.png`, `jump2.png`. Current animation references `walk2.png`, `jump3.png`, `bark.png`, `walk_carry.png`.
++- `Image/Beowulf/BeoWulfsitting.png` is only referenced by the obsolete `Utilities/victory_art.py`. The **current** victory screen instead uses the real `Image/Intermissions/Party_Hat.JPEG` (not included in this upload).
++
++The `scripts/stage_release_assets.py` helper stages only the known gameplay images, cutscene frames, and images actually named by `transition_images` in levels. Current source snapshot contains **165 of 166** expected runtime image files. The missing asset is **`Image/Intermissions/Party_Hat.JPEG`**. There are **43 other image files (about 42.7 MiB)** not included in the proposed runtime set. This is an *exclusion from the release*, **not** an instruction to erase photos from the project.
++
++### Important caution with photos
++
++The `Image/Intermissions` folder contains many photographs not currently referenced in the 15 level definitions. Most are intentionally omitted from the user's test snapshots. Do not permanently delete them; only exclude unused ones from the *shipping bundle*. Newly added transitions must be re-staged in a future build.
++
++## Source-code files requiring caution before deletion
++
++- `Utilities/victory_art.py` is currently unimported, and its pixel-hat illustration is superseded by `Party_Hat.JPEG`. It can be archived, then deleted after verifying the Windows build.
++- `Utilities/player_coordinates.py` is a debug utility, not presently imported by the gameplay path. It is not bundled by PyInstaller unless referenced.
++- `Levels/Level0.py` appears to be an old test level; the shipped campaign uses `Level1` through `Level15`. Do not remove until confirming it isn't needed for your own debugging tools.
++- `Entities/Beowulf.py` appears to be legacy code; the current player is created through `Entities/player_factory.py` and `Entities/Dog.py`. Archive, then remove only after search/testing.
++- The root `README.md` describes an older guardian update, and no longer describes the complete game. It should be replaced with a proper project README later; keep it for historical notes for now.
++- `Image/Background/menuscreen.png` is distinct from the active `Image/Screens/menuscreen.png` asset.
++
++### Do not remove
++
++- `Image/Cutscenes/opening_frames/` (opening movie depends on it).
++- `Image/Screens/*.png` (title, main menu, pause menu).
++- `Image/Intermissions/Party_Hat.JPEG` once supplied (victory photo).
++- `Config`, `Entities`, `Levels`, `Utilities`, `main.py`, `application.py`, `game.py`, `update.py`, `input.py`.
++- `Utilities/save_progress.py` and its user-data save path; existing Windows saves are preserved by the installer.
++
++## Windows packaging audit
++
++- `Levels.level_loader.load_level()` imports levels dynamically; the Windows build command includes `--collect-submodules Levels` to avoid missing modules.
++- Previously `Application.continue_game()` required a physical `Levels/LevelN.py` file. This has been replaced with an `importlib.util.find_spec()` check, compatible with PyInstaller's bundled modules.
++- `configure_logging()` now writes to a user-writable platform folder rather than a relative `logs/` under a possibly read-only installation directory.
++- Existing save files live under `%APPDATA%\TheAdventuresOfBeowulf\progress.json` on Windows.
++- Test `Image/Intermissions/Party_Hat.JPEG` on Windows. The present snapshot omitted it; release staging fails without it unless `--allow-missing` is deliberately passed.
++- An installer requires a Windows build (PyInstaller cannot produce a native Windows `.exe` from Linux). An optional Inno Setup project is included.
++
++## Recommended next checks
++
++1. Play a new game and verify Act I does not advance until Enter/Space; repeat for Act II/III.
++2. Install both recommended font files locally and inspect text fit in Options, stage labels and Act II. The default font is used until they are installed.
++3. Test Continue from a real Windows save, opening cutscene playback, pause controls, and the real birthday photo after Level 15.
++4. Build on Windows using `scripts/build_windows.ps1`, then test on a clean Windows PC without Python installed.
++5. Package with Inno Setup after successfully testing `dist/Beowulf/Beowulf.exe`.

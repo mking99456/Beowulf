@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import pygame
+from Utilities.ui_font import ui_font
 
 from Entities.Enemy import GooseSpecies, HomingEnemy, PatrolEnemy
 from Utilities.animation import load_horizontal_spritesheet
@@ -199,7 +200,7 @@ class BossEncounter:
         self.canada_count = 0
         self.hits = 0
         self._seen_scared = set()
-        self._hud_font = pygame.font.Font(None, 29)
+        self._hud_font = ui_font(26, bold=True)
         self._hud_title = None
         self._hud_hp = None
 

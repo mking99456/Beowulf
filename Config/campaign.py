@@ -47,7 +47,7 @@ CHAPTERS = (
         (216, 160, 105), (84, 198, 215),
     ),
     Chapter(
-        "II", ("BEOWULF'S", "MOON DREAM"),
+        "II", ("BEOWULF'S DREAM",),
         "Even in his dreams, the geese find him.", "Level8",
         (25, 37, 78), (145, 204, 232),
     ),

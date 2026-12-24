@@ -1,6 +1,7 @@
 """Small, pixel-style chapter cards shown between the game's story acts."""
 
 import pygame
+from Utilities.ui_font import ui_font
 
 # Draw at half resolution and enlarge with nearest-neighbor scaling.
 VIRTUAL_SIZE = (640, 360)
@@ -26,10 +27,10 @@ def draw_chapter_screen(screen: pygame.Surface, chapter, elapsed: float):
         pygame.draw.rect(canvas, chapter.accent_color, (x, 23, 13, 9))
         pygame.draw.rect(canvas, chapter.accent_color, (x, 328, 13, 9))
 
-    label = pygame.font.Font(None, 40)
-    title = pygame.font.Font(None, 52)
-    subtitle = pygame.font.Font(None, 27)
-    prompt = pygame.font.Font(None, 24)
+    label = ui_font(40, bold=True)
+    title = ui_font(49, bold=True)
+    subtitle = ui_font(27)
+    prompt = ui_font(24)
     _centered(canvas, f"ACT {chapter.number}", label, w // 2, 71, CREAM)
 
     top = 126 if len(chapter.title_lines) == 2 else 143
@@ -39,9 +40,9 @@ def draw_chapter_screen(screen: pygame.Surface, chapter, elapsed: float):
 
     _centered(canvas, chapter.subtitle, subtitle, w // 2, 244, CREAM)
 
-    # Blink at a slow cadence; auto-advances regardless of input.
+    # Blink at a slow cadence; only keyboard input advances the card.
     if int(elapsed * 2.5) % 2 == 0:
-        _centered(canvas, "ENTER / SPACE TO SKIP", prompt, w // 2, 287, CREAM)
+        _centered(canvas, "PRESS ENTER OR SPACE TO CONTINUE", prompt, w // 2, 287, CREAM)
 
     scaled = pygame.transform.scale(canvas, screen.get_size())
     screen.blit(scaled, (0, 0))

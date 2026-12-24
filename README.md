@@ -1,61 +1,32 @@
-# American goose guardians and bluebird placeholders
+# Beowulf production/UI update (2026-12-23)
 
-This update adds a dangerous, stationary American goose guardian using
-`Image/Sprite/American_Geese.png` panels 1–3 (standing) and panels 4–9 (flying).
-The goose causes fainting on touch until Beowulf barks within the existing
-bark radius, at which point it becomes harmless, takes off, and flies away.
+This update is based on `dog_platformer_snapshot(20261224-013213).zip`.
 
-The safe item guardians use a dedicated `Bluebird` class, currently rendered
-as the same blue-circle placeholder until the bluebird art is available.
+Changes:
+- Act chapter screens advance **only** on Enter, numpad Enter, or Space.
+- Act II title: **Beowulf's Dream**.
+- `Utilities/ui_font.py` centralizes the typography across code-rendered UI.
+- Recommended optional typeface: Chakra Petch Regular + Bold. No font files are bundled. Download from the font authors, see WINDOWS_BUILD_README.md.
+- `Application.continue_game()` uses Python module discovery so Continue works after PyInstaller bundles levels.
+- Logs use per-user app-data paths on Windows (not a possibly read-only installation folder).
+- `scripts/stage_release_assets.py` copies only needed runtime assets, leaving art sources untouched.
+- `scripts/build_windows.ps1` builds the one-folder Windows executable using PyInstaller.
+- `packaging/Beowulf.iss` is an optional Inno Setup installer recipe.
+- `PRODUCTION_AUDIT.md` identifies source/unused files and Windows release caveats.
 
 ## Installation
 
-The ZIP includes replacement files at their project-relative paths:
+Copy the files in this ZIP over the corresponding relative paths in your source tree, after backing up or committing the current version. Do not remove your artwork sources, intermission photos, or other project files.
 
-* `Entities/Enemy.py` — adds standing-art loader and `AmericanGooseGuardian`.
-* `Entities/Bird.py` — adds `Bluebird` (harmless by construction).
-* `Levels/Level2.py` — friendly bluebird.
-* `Levels/Level6.py` — dangerous goose guarding chicken wing.
-* `Levels/Level7.py` — bluebird on left, dangerous goose on right.
-* `Levels/Level8.py` — friendly bluebird guarding tennis ball.
-* `Levels/Level9.py` — dangerous goose guarding chicken wing.
+Alternatively run (from project root):
 
-**Important:** `Entities/Enemy.py` in this bundle includes the American-goose
-flying-animation update from the previous conversation. It also preserves the
-90-degree helmet rotation and your current helmet constants. If you have made
-additional local modifications to these files, review the diff before
-replacing them.
+```sh
+git apply --check beowulf_production_prep.patch
+git apply beowulf_production_prep.patch
+```
 
-Use either the complete files, **or** the included patch, not both.
-The patch assumes that the earlier flying animation update is already
-installed, and the level files match snapshot `20261222-211455`:
+The patch was checked against your uploaded baseline.
 
-    patch -p1 --dry-run < american_goose_guardians.patch
-    patch -p1 < american_goose_guardians.patch
+Important: the snapshot does not contain `Image/Intermissions/Party_Hat.JPEG`. Restore the actual photo from your local game before creating a Windows release.
 
-No `game.py` changes: `AmericanGooseGuardian` is added to `level.creatures`,
-where your existing bark, dangerous-collision, and item-guard checks already
-operate. The existing `Level.enemies` group retains patrollers and homing geese.
-
-## How to use a guardian in another level
-
-    wing = object_factory.make_chicken_wing(
-        name="Prize Wing", position=(600, ground_y - 65),
-    )
-    collectibles.add(wing)
-    creatures.add(
-        AmericanGooseGuardian(
-            name="Goose Guard", position=(640, ground_y - 42),
-            guarded_item=wing, facing_direction=-1,
-        )
-    )
-
-Goose `position` still uses the original 42×42 logical body's top-left,
-with the visible 100×106 goose anchored by its feet.
-
-## Validation
-
-Python syntax checked for all seven modified modules. Confirmed the patch
-applies to the previous animated Enemy.py and the latest snapshot level files.
-Pygame is unavailable in this environment, so in-game visuals and level
-balance have not been interactively tested.
+Build guide: `WINDOWS_BUILD_README.md`.

@@ -16,6 +16,7 @@ from Utilities.save_progress import SavedProgress, load_progress, save_progress,
 from Utilities.options_screen import draw_options_screen
 from Utilities.chapter_screen import draw_chapter_screen
 from Utilities.level_label import draw_level_label
+from Utilities.ui_font import ui_font
 from Config.campaign import CHAPTER_STARTS, next_uncompleted_level, resume_level
 
 from Utilities.sprite_menu import SpriteMenu
@@ -198,13 +199,11 @@ class Application:
     def _update_chapter_announcement(self, dt, events):
         for event in events:
             if (event.type == pygame.KEYDOWN and
-                    event.key in (pygame.K_RETURN, pygame.K_SPACE)):
+                    event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)):
                 self.set_state(ApplicationState.PLAYING)
                 return
+        # The chapter card remains visible until Enter or Space is pressed.
         self.chapter_elapsed += max(0.0, dt)
-        if self.chapter_elapsed >= 3.4:
-            self.set_state(ApplicationState.PLAYING)
-            return
         draw_chapter_screen(self.screen, self.chapter, self.chapter_elapsed)
         pygame.display.flip()
 
@@ -232,8 +231,10 @@ class Application:
         checkpoint = resume_level(progress)
         if checkpoint is None:
             return
-        level_file = Path(__file__).resolve().parent / "Levels" / f"{checkpoint}.py"
-        if not level_file.is_file():
+        # Levels are imported dynamically. In a frozen Windows build the
+        # modules live in PyInstaller's Python archive, not loose .py files.
+        from importlib.util import find_spec
+        if find_spec(f"Levels.{checkpoint}") is None:
             logger.warning("Saved level %s is not installed", checkpoint)
             return
         if checkpoint != progress.next_level_id:
@@ -428,7 +429,7 @@ class Application:
 
         # Retain access to the separate Options screen without changing
         # the hand-drawn 3-choice menu artwork.
-        hint_font = pygame.font.Font(None, 27)
+        hint_font = ui_font(27)
         hint = hint_font.render(
             "UP/DOWN: CHOOSE   ENTER: SELECT   O: OPTIONS", False, "white"
         )
@@ -608,15 +609,9 @@ class Application:
         # Text overlay
         # -------------------------------------------------
 
-        title_font = pygame.font.Font(
-            None,
-            56,
-        )
+        title_font = ui_font(56, bold=True)
 
-        body_font = pygame.font.Font(
-            None,
-            32,
-        )
+        body_font = ui_font(32)
 
         # Put a translucent backing behind the bottom text
         # so it remains readable over bright photos.
@@ -755,16 +750,16 @@ class Application:
         banner.fill((0, 0, 0, 175))
         self.screen.blit(banner, (0, height - banner_height))
 
-        title = pygame.font.Font(None, 56).render(
+        title = ui_font(56, bold=True).render(
             "Adventure Complete!", True, "white"
         )
         self.screen.blit(title, title.get_rect(center=(width // 2, height - banner_height + 37)))
 
         caption = self.level_complete_caption or "Beowulf made it home!"
-        subtitle = pygame.font.Font(None, 29).render(caption, True, "white")
+        subtitle = ui_font(29).render(caption, True, "white")
         self.screen.blit(subtitle, subtitle.get_rect(center=(width // 2, height - banner_height + 82)))
 
-        prompt = pygame.font.Font(None, 28).render(
+        prompt = ui_font(28).render(
             "Enter: Main menu    Esc: Quit", True, "white"
         )
         self.screen.blit(prompt, prompt.get_rect(center=(width // 2, height - 25)))
@@ -777,8 +772,8 @@ class Application:
     ):
         self.screen.fill("black")
 
-        title_font = pygame.font.Font(None, 72)
-        body_font = pygame.font.Font(None, 36)
+        title_font = ui_font(72, bold=True)
+        body_font = ui_font(36)
 
         title_surface = title_font.render(
             title,

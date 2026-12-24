@@ -5,6 +5,7 @@ from functools import lru_cache
 import pygame
 
 from Config.campaign import CAMPAIGN_ORDER
+from Utilities.ui_font import ui_font
 
 INK = (26, 24, 28)
 BROWN = (105, 57, 47)
@@ -21,18 +22,18 @@ def _label_image(level_id: str, display_name: str) -> pygame.Surface:
     except ValueError:
         number_text = level_id.upper()  # Also supports development-only levels.
 
-    number_font = pygame.font.Font(None, 27)
-    name_font = pygame.font.Font(None, 32)
+    number_font = ui_font(22, bold=True)
+    name_font = ui_font(25, bold=True)
     number = number_font.render(number_text, False, CYAN)
     name = name_font.render(display_name, False, CREAM)
     width = max(number.get_width(), name.get_width()) + 24
-    height = 64
+    height = 73
     label = pygame.Surface((width, height), pygame.SRCALPHA)
     pygame.draw.rect(label, BROWN, (0, 0, width, height))
     pygame.draw.rect(label, CREAM, (3, 3, width - 6, height - 6), 2)
     pygame.draw.rect(label, INK, (7, 7, width - 14, height - 14))
     label.blit(number, (12, 7))
-    label.blit(name, (12, 32))
+    label.blit(name, (12, 36))
     return label
 
 
