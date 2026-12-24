@@ -44,7 +44,7 @@ def build_level() -> Level:
     collectibles.add(
         object_factory.make_collectible(
             name="Left Tennis Ball",
-            position=(540, ground_y - 25),  # Ball rests on ground.
+            position=(540, ground_y - 34),  # Ball rests on ground.
         )
     )
     bluebird = Bluebird(

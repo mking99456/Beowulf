@@ -25,6 +25,8 @@ def build_level() -> Level:
     platforms = pygame.sprite.Group()
     collectibles = pygame.sprite.Group()
     safe_zones = pygame.sprite.Group()
+    decorations = pygame.sprite.Group()
+
     hazards = pygame.sprite.Group()
     creatures = pygame.sprite.Group()
     enemies = pygame.sprite.Group()
@@ -67,7 +69,7 @@ def build_level() -> Level:
         width=460, height=25, color="gray", restitution=0.0,
     ))
     prize = objects.make_collectible(
-        name="Moon Tennis Ball", position=(2140, shelf_y - 25),
+        name="Moon Tennis Ball", position=(2140, shelf_y - 34),
         color="yellow",
     )
     collectibles.add(prize)
@@ -114,6 +116,19 @@ def build_level() -> Level:
         width=125, height=100,
     ))
 
+    decorations.add(objects.make_rock(
+        name="Walkway Rock Alpha", position=(775, floor - 74),
+        width=180, height=70,
+    ))
+    decorations.add(objects.make_rock(
+        name="Walkway Rock Beta", position=(2525, floor - 72),
+        width=215, height=78,
+    ))
+    decorations.add(objects.make_rock(
+        name="Walkway Rock Gamma", position=(3800, floor - 76),
+        width=190, height=72,
+    ))
+
     return Level(
         level_id="Level10", display_name="Moon Walkway",
         player_spawn=PlayerSpawn(
@@ -128,6 +143,7 @@ def build_level() -> Level:
         hazards=hazards,
         creatures=creatures,
         enemies=enemies,
+        decorations=decorations,
         required_deliveries=1,
         next_level_id="Level11",
         background_id="moon",

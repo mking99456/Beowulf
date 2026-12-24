@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import math
+from functools import lru_cache
 from pathlib import Path
 
 import pygame
@@ -11,36 +12,19 @@ from Config.config import WORLD
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BACKGROUND_DIR = PROJECT_ROOT / "Image" / "Background"
+MISC_DIR = PROJECT_ROOT / "Image" / "Misc"
+SUN_IMAGE_PATH = MISC_DIR / "sun.png"
 
 
 @dataclass(frozen=True)
 class BackgroundSpec:
-    """
-    Description of a level background.
-
-    If image_path is supplied, that image is used as the sky/background.
-    Otherwise sky_color and celestial_body define a simple procedural
-    background.
-
-    ground_color=None means do not render the default ground strip.
-    """
+    """Description of a level background."""
 
     image_path: Path | None = None
-
     sky_color: tuple[int, int, int] | None = None
     celestial_body: str | None = None
-
-    ground_color: tuple[int, int, int] | None = (
-        50,
-        205,
-        50,
-    )
-
-    # Repeat the background image horizontally.
+    ground_color: tuple[int, int, int] | None = (50, 205, 50)
     wrap_x: bool = False
-
-    # How quickly the background moves relative to the camera.
-    # 0.0 = stationary; 1.0 = world speed; 0.5 = half speed.
     scroll_factor: float = 0.0
 
 
@@ -50,41 +34,27 @@ BACKGROUND_REGISTRY = {
         celestial_body="sun",
         ground_color=(50, 205, 50),
     ),
-
     "night": BackgroundSpec(
         sky_color=(0, 100, 200),
         celestial_body="moon",
         ground_color=(50, 205, 50),
     ),
-
     "moon": BackgroundSpec(
-        image_path=(
-            BACKGROUND_DIR
-            / "moonlevelbackground.png"
-        ),
+        image_path=(BACKGROUND_DIR / "moonlevelbackground.png"),
         sky_color=(23, 21, 37),
-
-        # Temporary lunar ground color.
-        # Change this later if/when you create dedicated moon ground art.
         ground_color=(110, 110, 110),
         wrap_x=True,
-        scroll_factor=0.2
+        scroll_factor=0.2,
     ),
-
     "building": BackgroundSpec(
-        image_path=(
-            BACKGROUND_DIR / "building_background.png"
-        ),
+        image_path=(BACKGROUND_DIR / "building_background.png"),
         sky_color=(121, 157, 222),
         ground_color=None,
         wrap_x=True,
         scroll_factor=0.5,
     ),
-
     "building2": BackgroundSpec(
-        image_path=(
-            BACKGROUND_DIR / "building_background2.png"
-        ),
+        image_path=(BACKGROUND_DIR / "building_background2.png"),
         sky_color=(94, 187, 195),
         ground_color=None,
         wrap_x=True,
@@ -93,14 +63,17 @@ BACKGROUND_REGISTRY = {
 }
 
 
+@lru_cache(maxsize=1)
+def _load_sun_sprite() -> pygame.Surface:
+    source = pygame.image.load(SUN_IMAGE_PATH).convert_alpha()
+    bounds = source.get_bounding_rect(min_alpha=1)
+    if bounds.width <= 0 or bounds.height <= 0:
+        return source
+    return source.subsurface(bounds).copy()
+
 
 class PreparedBackground:
-    """Prepare one background on level load; draw it at camera-relative offsets.
-
-    ``scroll_factor=None`` uses the asset default in ``BackgroundSpec``.
-    ``offset=(x, y)`` is a screen-pixel adjustment applied *after* parallax.
-    Only the artwork moves: platforms, hazards and the physics ground do not.
-    """
+    """Prepare one background on level load; draw it at camera-relative offsets."""
 
     def __init__(
         self,
@@ -129,22 +102,20 @@ class PreparedBackground:
         if spec.wrap_x and spec.image_path is None:
             raise ValueError("Wrapping backgrounds require an image_path")
 
+        self._sun_time = 0.0
+        self._sun_source = None
+        self._sun_center = (110, 100)
+        self._sun_base_scale = 0.42
+
         if spec.image_path is not None:
             source = pygame.image.load(spec.image_path).convert_alpha()
 
             if spec.wrap_x:
-                # Scale to the viewport height, retaining aspect ratio.
                 target_size = (
-                    max(
-                        1,
-                        round(
-                            source.get_width() * screen_height / source.get_height()
-                        ),
-                    ),
+                    max(1, round(source.get_width() * screen_height / source.get_height())),
                     screen_height,
                 )
             else:
-                # Preserve existing non-wrapping background sizing.
                 target_size = self.screen_size
 
             self.image = (
@@ -157,32 +128,42 @@ class PreparedBackground:
                 raise ValueError("Procedural backgrounds need a sky_color")
 
             self.image.fill(spec.sky_color)
-            if spec.celestial_body == "sun":
-                pygame.draw.circle(self.image, (255, 255, 0), (100, 100), 50)
-            elif spec.celestial_body == "moon":
+            if spec.celestial_body == "moon":
                 pygame.draw.circle(self.image, (255, 255, 200), (100, 100), 50)
+            elif spec.celestial_body == "sun":
+                self._sun_source = _load_sun_sprite()
 
-        # Background images are scaled once. Sample their top/bottom edge colors
-        # so moving an image vertically does not expose an arbitrary colored bar.
         edge_x = min(8, self.image.get_width() - 1)
         top_y = 1 if self.image.get_height() > 1 else 0
         bottom_y = self.image.get_height() - 1
         self._top_edge_color = tuple(self.image.get_at((edge_x, top_y))[:3])
         self._bottom_edge_color = tuple(self.image.get_at((edge_x, bottom_y))[:3])
 
+    def update(self, dt: float):
+        self._sun_time += max(0.0, dt)
+
+    def _draw_animated_sun(self, screen: pygame.Surface):
+        if self._sun_source is None:
+            return
+
+        pulse = 1.0 + 0.04 * math.sin(self._sun_time * 2.25)
+        angle = 4.5 * math.sin(self._sun_time * 0.85)
+        sun_image = pygame.transform.rotozoom(
+            self._sun_source,
+            angle,
+            self._sun_base_scale * pulse,
+        )
+        sun_rect = sun_image.get_rect(center=self._sun_center)
+        screen.blit(sun_image, sun_rect)
+
     def draw(self, screen: pygame.Surface, camera_x: float = 0.0):
-        """Render camera-relative background imagery, then the fixed ground."""
         offset_x, offset_y = self.offset
         draw_x = round(offset_x - camera_x * self.scroll_factor)
         draw_y = round(offset_y)
         viewport_width, viewport_height = screen.get_size()
 
-        # Always clear the viewport (also handles transparent image pixels).
         screen.fill(self.spec.sky_color or self._top_edge_color)
 
-        # If the art has been shifted, extend its first/last row colors into
-        # the newly exposed strip. In particular, a negative Y offset on the
-        # buildings won't produce a sky-blue gap below the street.
         if draw_y > 0:
             pygame.draw.rect(
                 screen,
@@ -199,8 +180,6 @@ class PreparedBackground:
 
         if self.spec.wrap_x:
             tile_width = self.image.get_width()
-            # Normalized tile origin keeps screen coverage at any camera x,
-            # including large world coordinates and negative image offsets.
             first_x = draw_x % tile_width
             if first_x:
                 first_x -= tile_width
@@ -209,8 +188,8 @@ class PreparedBackground:
         else:
             screen.blit(self.image, (draw_x, draw_y))
 
-        # This strip stays aligned to the physics floor, independently of
-        # image offsets and parallax. A None color lets the artwork supply it.
+        self._draw_animated_sun(screen)
+
         if self.spec.ground_color is not None:
             pygame.draw.rect(
                 screen,
@@ -231,7 +210,6 @@ def build_background(
     scroll_factor: float | None = None,
     offset: tuple[int, int] = (0, 0),
 ) -> PreparedBackground:
-    """Resolve asset defaults plus optional per-level rendering overrides."""
     try:
         spec = BACKGROUND_REGISTRY[background_id]
     except KeyError as exc:

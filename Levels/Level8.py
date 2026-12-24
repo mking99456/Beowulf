@@ -1,8 +1,6 @@
-
 import pygame
 
 from Levels.Level import Level, PlayerSpawn
-from Entities.Avatar import InGameObject, Geometry
 from Config.config import MOON_PHYSICS_OVERRIDES
 from Entities import object_factory
 
@@ -13,50 +11,34 @@ def build_level() -> Level:
     safe_zones = pygame.sprite.Group()
     hazards = pygame.sprite.Group()
     enemies = pygame.sprite.Group()
+    decorations = pygame.sprite.Group()
 
     platforms.add(
-        InGameObject(
+        object_factory.make_platform(
             name="Starting Platform",
             position=(100, 550),
-            geometry=Geometry(
-                shape_type="rectangle",
-                width=400,
-                height=30,
-                color="gray",
-            ),
-            kind="platform",
+            width=400,
+            height=30,
+            color="gray",
+            restitution=0.0,
         )
     )
 
     # ---------------------------------------------------------
-    # Collectible
+    # Collectibles
     # ---------------------------------------------------------
 
     collectibles.add(
-        InGameObject(
+        object_factory.make_collectible(
             name="TennisBall",
             position=(800, 450),
-            geometry=Geometry(
-                shape_type="circle",
-                width=25,
-                height=25,
-                color="blue",
-            ),
-            kind="collectible",
         )
     )
 
     collectibles.add(
-        InGameObject(
+        object_factory.make_collectible(
             name="TennisBall",
             position=(300, 400),  # On the platform at y=550.
-            geometry=Geometry(
-                shape_type="circle",
-                width=25,
-                height=25,
-                color="blue",
-            ),
-            kind="collectible",
         )
     )
 
@@ -69,31 +51,47 @@ def build_level() -> Level:
         )
     )
 
-    hazards.add(object_factory.make_hazard(name="Box",position=pygame.Vector2(300,300)))
+    hazards.add(
+        object_factory.make_hazard(
+            name="Box",
+            position=pygame.Vector2(300, 300),
+        )
+    )
+
+    decorations.add(
+        object_factory.make_rock(
+            name="Moon Rock A",
+            position=(630, 580),
+            width=190,
+            height=70,
+        )
+    )
+    decorations.add(
+        object_factory.make_rock(
+            name="Moon Rock B",
+            position=(905, 590),
+            width=165,
+            height=62,
+        )
+    )
 
     return Level(
         level_id="Level8",
         display_name="The Moon",
-
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(100, 150),
             velocity=pygame.Vector2(100, -1000),
             facing_direction=1,
         ),
-
         physics_overrides=MOON_PHYSICS_OVERRIDES,
-
-        #world_size=pygame.Vector2(1280, 720),
-
         platforms=platforms,
         collectibles=collectibles,
         safe_zones=safe_zones,
         hazards=hazards,
         enemies=enemies,
-
+        decorations=decorations,
         required_deliveries=2,
         next_level_id='Level9',
-
         background_id="moon",
         player_equipment=("moon_helmet",),
         transition_caption='The Moon is quieter than the park. For the moment.',

@@ -2,6 +2,7 @@
 
 import pygame
 from Config.config import PLAYER
+from Utilities.animation import AnimationClip, AnimationController
 
 
 class Geometry:
@@ -244,3 +245,72 @@ class Avatar(InGameObject):
         self.position += pygame.Vector2(delta)
         self.sync_sprite()
         return self.position
+
+class AnimatedObject(InGameObject):
+    """Simple animated prop or collectible.
+
+    Frames are assumed to already have the desired display size. The sprite
+    cycles through them in-place, preserving its current world position.
+    """
+
+    def __init__(
+        self,
+        name,
+        position,
+        frames,
+        *,
+        fps=6.0,
+        loop=True,
+        kind="object",
+        restitution=None,
+    ):
+        if not frames:
+            raise ValueError("AnimatedObject requires at least one frame")
+
+        first_size = frames[0].get_size()
+        for frame in frames[1:]:
+            if frame.get_size() != first_size:
+                raise ValueError(
+                    "All AnimatedObject frames must have the same size; "
+                    f"got {first_size} and {frame.get_size()}."
+                )
+
+        self.animator = AnimationController()
+        self.animator.add(
+            "idle",
+            AnimationClip(
+                frames=[frame.copy() for frame in frames],
+                fps=fps,
+                loop=loop,
+            ),
+        )
+        self.animator.play("idle")
+
+        super().__init__(
+            name=name,
+            position=position,
+            geometry=Geometry(
+                shape_type="rectangle",
+                width=first_size[0],
+                height=first_size[1],
+                image=frames[0].copy(),
+            ),
+            kind=kind,
+            restitution=restitution,
+        )
+
+    def update(self, dt, *args, **kwargs):
+        previous_index = self.animator.frame_index
+        self.animator.update(dt)
+
+        if self.animator.frame_index == previous_index:
+            return
+
+        frame = self.animator.get_frame()
+        if frame is None:
+            return
+
+        self.image = frame.copy()
+        self.mask = pygame.mask.from_surface(self.image)
+        self.rect.size = self.image.get_size()
+        self.sync_sprite()

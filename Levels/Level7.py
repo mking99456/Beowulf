@@ -33,7 +33,7 @@ def build_level() -> Level:
     collectibles.add(
         object_factory.make_collectible(
             name="Far Tennis Ball",
-            position=(2100, 425),  # Rests on platform at y=450.
+            position=(2100, 416),  # Rests on platform at y=450.
         )
     )
 

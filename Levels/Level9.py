@@ -24,6 +24,8 @@ def build_level() -> Level:
     enemies = pygame.sprite.Group()
     collectibles = pygame.sprite.Group()
     safe_zones = pygame.sprite.Group()
+    decorations = pygame.sprite.Group()
+
 
     # SECTION A — An early, safe approach platform for adjusting to the moon.
     platforms.add(objects.make_platform(
@@ -56,7 +58,7 @@ def build_level() -> Level:
         width=470, height=25, color="gray", restitution=0.0,
     ))
     prize = objects.make_collectible(
-        name="Moon Customs Ball", position=(2210, shelf_y - 25),
+        name="Moon Customs Ball", position=(2210, shelf_y - 34),
     )
     collectibles.add(prize)
     enemies.add(PatrolEnemy(
@@ -89,6 +91,19 @@ def build_level() -> Level:
         width=125, height=100,
     ))
 
+    decorations.add(objects.make_rock(
+        name="Customs Rock Left", position=(790, floor - 68),
+        width=185, height=68,
+    ))
+    decorations.add(objects.make_rock(
+        name="Customs Rock Mid", position=(1735, floor - 70),
+        width=205, height=76,
+    ))
+    decorations.add(objects.make_rock(
+        name="Customs Rock Exit", position=(3075, floor - 72),
+        width=220, height=80,
+    ))
+
     return Level(
         level_id="Level9", display_name="Lunar Customs: The Double Bark",
         player_spawn=PlayerSpawn(
@@ -100,6 +115,7 @@ def build_level() -> Level:
         platforms=platforms, hazards=hazards,
         creatures=creatures, enemies=enemies,
         collectibles=collectibles, safe_zones=safe_zones,
+        decorations=decorations,
         required_deliveries=1, next_level_id="Level10",
         background_id="moon", background_scroll_factor=0.06,
         background_offset=(65, -12),

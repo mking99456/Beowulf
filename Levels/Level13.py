@@ -39,7 +39,7 @@ def build_level() -> Level:
         width=405, height=25, color="gray", restitution=0.0,
     ))
     left_ball = objects.make_collectible(
-        name="Left-Side Tennis Ball", position=(525, left_shelf_y - 25),
+        name="Left-Side Tennis Ball", position=(525, left_shelf_y - 34),
     )
     collectibles.add(left_ball)
     bluebird = Bluebird(

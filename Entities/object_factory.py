@@ -1,8 +1,72 @@
 from pathlib import Path
 from functools import lru_cache
+import math
 import pygame
-from Entities.Avatar import InGameObject, Geometry
-from Config.item_assets import load_collectible_image
+from Entities.Avatar import InGameObject, Geometry, AnimatedObject
+from Config.item_assets import load_collectible_image, load_decoration_image
+
+
+def _make_canvas(size: tuple[int, int]) -> pygame.Surface:
+    return pygame.Surface(size, pygame.SRCALPHA)
+
+
+def _resize_image(image: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
+    if image.get_size() == size:
+        return image.copy()
+    return pygame.transform.scale(image, size)
+
+
+def _build_tennis_ball_frames(
+    source_image: pygame.Surface,
+    size: tuple[int, int],
+) -> list[pygame.Surface]:
+    # Leave a transparent border for rotation and bobbing. Without this,
+    # rotating a full-sized sprite inside an equally sized canvas clips it.
+    # With the 34x34 default canvas, the visible ball is about 27x25 px,
+    # comparable to the 25px yellow circles in early levels.
+    base_width = max(1, round(size[0] * 0.79))
+    base_height = max(1, round(
+        base_width * source_image.get_height() / source_image.get_width()
+    ))
+    if base_height > size[1] * 0.76:
+        base_height = max(1, round(size[1] * 0.73))
+        base_width = max(1, round(
+            base_height * source_image.get_width() / source_image.get_height()
+        ))
+    base = _resize_image(source_image, (base_width, base_height))
+
+    angles = (-16, -8, 0, 8, 16, 5)
+    bob = (0, -1, -2, -1, 0, -1)
+    frames = []
+
+    for angle, y_offset in zip(angles, bob):
+        rotated = pygame.transform.rotate(base, angle)
+        frame = _make_canvas(size)
+        # Keep the ball's visible bottom on (or just above) the canvas
+        # baseline. Levels place that baseline directly on the platform.
+        rect = rotated.get_rect(
+            midbottom=(size[0] // 2, size[1] + y_offset)
+        )
+        frame.blit(rotated, rect)
+        frames.append(frame)
+
+    return frames
+
+
+def _build_rock_frames(
+    source_image: pygame.Surface,
+    size: tuple[int, int],
+) -> list[pygame.Surface]:
+    base = _resize_image(source_image, size)
+    offsets = (0, -2, -1, 0, 1, 0)
+    frames = []
+
+    for y_offset in offsets:
+        frame = _make_canvas(size)
+        frame.blit(base, (0, y_offset))
+        frames.append(frame)
+
+    return frames
 
 
 def make_platform(
@@ -37,74 +101,51 @@ def make_collectible(
     height=None,
     color="yellow",
 ):
-    """
-    Create either:
+    """Create a collectible.
 
-      - a legacy geometric collectible, if collectible_id is None
-      - an image-backed collectible, if collectible_id is supplied
+    If no collectible_id is supplied, use the tennis-ball artwork by default.
+    This upgrades legacy calls throughout the level files without requiring
+    every tennis-ball placement to be rewritten.
     """
 
     if collectible_id is None:
-        width = 25 if width is None else width
-        height = 25 if height is None else height
+        collectible_id = "tennis_ball"
 
+    source_image, art_spec = load_collectible_image(collectible_id)
+    default_width, default_height = art_spec.default_size
+    width = default_width if width is None else width
+    height = default_height if height is None else height
+
+    if collectible_id == "tennis_ball":
+        collectible = AnimatedObject(
+            name=name,
+            position=position,
+            frames=_build_tennis_ball_frames(
+                source_image,
+                (width, height),
+            ),
+            fps=8.0,
+            loop=True,
+            kind="collectible",
+        )
+    else:
         collectible = InGameObject(
             name=name,
             position=position,
             geometry=Geometry(
-                shape_type="circle",
+                shape_type="rectangle",
                 width=width,
                 height=height,
-                color=color,
+                image=source_image,
             ),
             kind="collectible",
         )
 
-        collectible.item_id = None
-
-        return collectible
-
-    source_image, art_spec = (
-        load_collectible_image(
-            collectible_id
-        )
-    )
-
-    default_width, default_height = (
-        art_spec.default_size
-    )
-
-    width = (
-        default_width
-        if width is None
-        else width
-    )
-
-    height = (
-        default_height
-        if height is None
-        else height
-    )
-
-    collectible = InGameObject(
-        name=name,
-        position=position,
-        geometry=Geometry(
-            shape_type="rectangle",
-            width=width,
-            height=height,
-            image=source_image,
-        ),
-        kind="collectible",
-    )
-
-    # This will be useful later when inventory/save logic needs
-    # stable item types rather than display names.
     collectible.item_id = collectible_id
-
     return collectible
 
-#For specific collectibles, make refactoring easier:
+
+# For specific collectibles, make refactoring easier:
 def make_chicken_wing(
     name,
     position,
@@ -120,6 +161,27 @@ def make_chicken_wing(
         height=height,
     )
 
+
+def make_rock(
+    name,
+    position,
+    *,
+    width=240,
+    height=90,
+):
+    source_image, art_spec = load_decoration_image("rock")
+    width = art_spec.default_size[0] if width is None else width
+    height = art_spec.default_size[1] if height is None else height
+    return AnimatedObject(
+        name=name,
+        position=position,
+        frames=_build_rock_frames(source_image, (width, height)),
+        fps=3.5,
+        loop=True,
+        kind="decoration",
+    )
+
+
 SACK_IMAGE_PATH = (
     Path(__file__).resolve().parents[1]
     / "Image"
@@ -127,11 +189,11 @@ SACK_IMAGE_PATH = (
     / "SACK.png"
 )
 
+
 @lru_cache(maxsize=1)
 def load_sack_image():
-    return pygame.image.load(
-        SACK_IMAGE_PATH
-    ).convert_alpha()
+    return pygame.image.load(SACK_IMAGE_PATH).convert_alpha()
+
 
 def make_safe_zone(
     name,
@@ -141,16 +203,9 @@ def make_safe_zone(
     height=100,
     color="green",
 ):
-    """
-    Create a delivery zone displayed as a Goodie Sack.
-
-    The artwork preserves its aspect ratio and sits at
-    the bottom of the specified bounding rectangle.
-    """
-
+    """Create a delivery zone displayed as a Goodie Sack."""
     source = load_sack_image()
 
-    # Preserve the original image proportions.
     scale = min(
         width / source.get_width(),
         height / source.get_height(),
@@ -161,27 +216,12 @@ def make_safe_zone(
         max(1, round(source.get_height() * scale)),
     )
 
-    sack = pygame.transform.scale(
-        source,
-        image_size,
-    )
+    sack = pygame.transform.scale(source, image_size)
 
-    # Create a transparent image matching the safe zone's
-    # original dimensions.
-    image = pygame.Surface(
-        (width, height),
-        pygame.SRCALPHA,
-    )
-
-    # Position the sack at the bottom-center.
+    image = pygame.Surface((width, height), pygame.SRCALPHA)
     image.blit(
         sack,
-        sack.get_rect(
-            midbottom=(
-                width // 2,
-                height,
-            )
-        ),
+        sack.get_rect(midbottom=(width // 2, height)),
     )
 
     return InGameObject(

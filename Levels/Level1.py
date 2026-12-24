@@ -56,16 +56,9 @@ def build_level() -> Level:
     # ---------------------------------------------------------
 
     collectibles.add(
-        InGameObject(
+        object_factory.make_collectible(
             name="TennisBall",
-            position=(800, upper_platform_y - 25),  # Sit on upper platform.
-            geometry=Geometry(
-                shape_type="circle",
-                width=25,
-                height=25,
-                color="yellow",
-            ),
-            kind="collectible",
+            position=(800, upper_platform_y - 34),  # Sit on upper platform.
         )
     )
 

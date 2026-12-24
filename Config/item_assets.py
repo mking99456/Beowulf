@@ -1,5 +1,3 @@
-# Config/item_assets.py
-
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -9,6 +7,7 @@ import pygame
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ITEM_IMAGE_DIR = PROJECT_ROOT / "Image" / "Item"
+MISC_IMAGE_DIR = PROJECT_ROOT / "Image" / "Misc"
 
 
 @dataclass(frozen=True)
@@ -32,58 +31,58 @@ class EquipmentArtSpec:
     flip_with_player: bool = True
 
 
-COLLECTIBLE_ART = {
-    "chicken_wing": CollectibleArtSpec(
-        image_path=(
-            ITEM_IMAGE_DIR
-            / "drumstickchickin.png"
-        ),
+@dataclass(frozen=True)
+class DecorationArtSpec:
+    image_path: Path
+    default_size: tuple[int, int]
 
-        # Original artwork is 46x90.
-        # Start smaller relative to the 64x64 dog.
-        # Easy to tune here later.
-        #default_size=(30, 59),
-        default_size=(46,90),
+
+COLLECTIBLE_ART = {
+    "tennis_ball": CollectibleArtSpec(
+        image_path=(ITEM_IMAGE_DIR / "tennis_ball.png"),
+        default_size=(34, 34),  # 27px visible ball with animation padding
+    ),
+    "chicken_wing": CollectibleArtSpec(
+        image_path=(ITEM_IMAGE_DIR / "drumstickchickin.png"),
+        default_size=(46, 90),
     ),
 }
 
 
 EQUIPMENT_ART = {
     "moon_helmet": EquipmentArtSpec(
-        image_path=(
-            ITEM_IMAGE_DIR
-            / "moonlevelhelmet.png"
-        ),
-
+        image_path=(ITEM_IMAGE_DIR / "moonlevelhelmet.png"),
         default_size=(100, 64),
-
         player_attachment="head",
-
-        # Approximately bottom-center of the actual helmet artwork.
         mount_point=(52, 27),
-
         flip_with_player=True,
+    ),
+}
+
+
+DECORATION_ART = {
+    "rock": DecorationArtSpec(
+        image_path=(ITEM_IMAGE_DIR / "rock.png"),
+        default_size=(240, 90),
+    ),
+    "sun": DecorationArtSpec(
+        image_path=(MISC_IMAGE_DIR / "sun.png"),
+        default_size=(210, 210),
     ),
 }
 
 
 @lru_cache(maxsize=None)
 def _load_image(path: Path) -> pygame.Surface:
-    """
-    Load each source PNG from disk only once.
-    """
-    return pygame.image.load(
-        path
-    ).convert_alpha()
+    """Load each source PNG from disk only once."""
+    return pygame.image.load(path).convert_alpha()
 
 
 def load_collectible_image(
     collectible_id: str,
 ) -> tuple[pygame.Surface, CollectibleArtSpec]:
     try:
-        spec = COLLECTIBLE_ART[
-            collectible_id
-        ]
+        spec = COLLECTIBLE_ART[collectible_id]
     except KeyError:
         raise KeyError(
             f"Unknown collectible art ID: "
@@ -99,9 +98,7 @@ def load_equipment_image(
     equipment_id: str,
 ) -> tuple[pygame.Surface, EquipmentArtSpec]:
     try:
-        spec = EQUIPMENT_ART[
-            equipment_id
-        ]
+        spec = EQUIPMENT_ART[equipment_id]
     except KeyError:
         raise KeyError(
             f"Unknown equipment art ID: "
@@ -110,13 +107,24 @@ def load_equipment_image(
             f"{list(EQUIPMENT_ART)}"
         )
 
-    source_image = _load_image(
-        spec.image_path
-    )
-
+    source_image = _load_image(spec.image_path)
     image = pygame.transform.smoothscale(
         source_image,
         spec.default_size,
     )
 
     return image, spec
+
+
+def load_decoration_image(
+    decoration_id: str,
+) -> tuple[pygame.Surface, DecorationArtSpec]:
+    try:
+        spec = DECORATION_ART[decoration_id]
+    except KeyError:
+        raise KeyError(
+            f"Unknown decoration art ID: {decoration_id!r}. "
+            f"Available IDs: {list(DECORATION_ART)}"
+        )
+
+    return _load_image(spec.image_path), spec

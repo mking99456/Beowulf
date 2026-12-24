@@ -460,6 +460,7 @@ class Game:
     def render(self):
         self.background_renderer.draw(self.screen, self.camera.offset.x)
         self._draw_group(self.level.platforms)
+        self._draw_group(self.level.decorations)
         self._draw_group(self.level.safe_zones)
         self._draw_group(self.level.collectibles)
         self._draw_group(self.level.hazards)
@@ -509,6 +510,7 @@ class Game:
         pygame.display.flip()
 
     def update(self, dt, events) -> GameEvent:
+        self.background_renderer.update(dt)
         self.level_title_time_remaining = max(
             0.0, self.level_title_time_remaining - max(0.0, dt)
         )
@@ -579,6 +581,7 @@ class Game:
 
         # Non-hostile creatures update independently
         self.level.creatures.update(dt)
+        self.level.decorations.update(dt)
 
         # Level-specific pursuers spawn after player motion, but before
         # enemy updates, so they use ordinary homing/bark/collision rules.
