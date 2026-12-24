@@ -52,7 +52,7 @@ def build_level() -> Level:
 
     return Level(
         level_id="Level15",
-        display_name="Goosezilla: Final Showdown",
+        display_name="O Canada",
         player_spawn=PlayerSpawn(
             position=pygame.Vector2(710, floor - PLAYER.height),
             facing_direction=1,
@@ -69,5 +69,5 @@ def build_level() -> Level:
         background_offset=(120, -7),
         # The app's GAME_COMPLETE screen uses the real Party_Hat.JPEG photo.
         transition_images=("Party_Hat.JPEG",),
-        transition_caption="Beowulf defeated the giant goose! Adventure complete!",
+        transition_caption="The city is safe, thanks to Beowulf!",
     )

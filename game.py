@@ -580,6 +580,11 @@ class Game:
         # Non-hostile creatures update independently
         self.level.creatures.update(dt)
 
+        # Level-specific pursuers spawn after player motion, but before
+        # enemy updates, so they use ordinary homing/bark/collision rules.
+        if self.level.chase_encounter is not None:
+            self.level.chase_encounter.update(dt, self.player, self.level)
+
         # Enemies update independently
         # All enemies receive the current player as a target
         self.level.enemies.update(dt,self.player)

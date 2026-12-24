@@ -49,6 +49,8 @@ class Level:
     safe_zones: pygame.sprite.Group = field(
         default_factory=pygame.sprite.Group
     )
+    # Optional event-driven pursuit encounter (Level 14); no victory override.
+    chase_encounter: object | None = None
     # Optional boss encounter; when present, victory uses boss HP instead of deliveries.
     boss_encounter: object | None = None
     goals: pygame.sprite.Group = field(

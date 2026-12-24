@@ -22,15 +22,31 @@ logger = logging.getLogger(__name__)
 BOSS_MAX_HEALTH = 10
 BOSS_SIZE = (440, 480)
 LASER_SPEED = 720.0  # pixels / second
-LASER_TELEGRAPH_TIME = 0.7
-LASER_INTERVAL = 2.6
-AMERICAN_INTERVAL = 3.2
-CANADA_INTERVAL = 5.2
+LASER_TELEGRAPH_TIME = 0.65   # warning before the first bolt (seconds)
+LASER_INTERVAL = 3.2        # cooldown: half the original three-shot burst rate
+LASER_INITIAL_DELAY = 3.70   # extra room at the start of the encounter
+LASER_BURST_SPACING = 0.20   # time between bolts within one volley
+LASER_BURST_PATTERNS = (
+    (-8.0, 0.0, 8.0),     # spread upward to downward
+    (8.0, 0.0, -8.0),     # reverse sweep
+    (-4.0, 0.0, 4.0),     # tighter aimed burst
+)
 
-# Spawn American pursuers beyond the giant's right side (behind it,
-# because Goosezilla faces left). The goose animation is 120 px wide,
-# so the extra margin keeps its visible silhouette clear of the boss.
-AMERICAN_SPAWN_BEHIND_BOSS = 80.0
+AMERICAN_INTERVAL = 2.50    # previously 3.2 seconds
+AMERICAN_MAX_ACTIVE = 4     # previously 3
+CANADA_INTERVAL = 3.5      # more frequent incoming Canada geese
+CANADA_SPAWN_BEHIND_BOSS = 200.0
+
+# (pixels behind boss's right edge, pixels above floor, pursuit speed).
+# All start BEHIND the left-facing boss, but arrive at varied heights and
+# angles. The fixed sequence makes encounters learnable/reproducible.
+AMERICAN_APPROACHES = (
+    (80.0, 125.0, 300.0),
+    (170.0, 345.0, 330.0),
+    (110.0, 235.0, 315.0),
+    (230.0, 410.0, 290.0),
+    (145.0, 175.0, 350.0),
+)
 
 
 @lru_cache(maxsize=1)
@@ -51,7 +67,7 @@ class GiantCanadaGoose(pygame.sprite.Sprite):
 
     def __init__(self, left, ground_y, health=BOSS_MAX_HEALTH):
         super().__init__()
-        self.name = "The Giant Canada Goose"
+        self.name = "O Canada"
         self.image, self.mask = _giant_goose_art()
         self.rect = self.image.get_rect(bottomleft=(round(left), round(ground_y)))
         self.max_health = health
@@ -170,10 +186,14 @@ class BossEncounter:
         self.world_width = float(world_width)
         self.elapsed = 0.0
         self.american_remaining = 1.0
-        self.canada_remaining = 3.5
-        self.laser_remaining = 2.4
+        self.canada_remaining = 2.5
+        self.laser_remaining = LASER_INITIAL_DELAY
         self.windup_remaining = 0.0
         self.aim_point = None
+        self.burst_number = 0
+        self.burst_angles = ()
+        self.burst_shot_index = 0
+        self.burst_shot_remaining = 0.0
         self.lasers = pygame.sprite.Group()
         self.american_count = 0
         self.canada_count = 0
@@ -190,21 +210,21 @@ class BossEncounter:
     def _spawn_american(self, level):
         # To score, stand LEFT of a pursuing American and bark while it is
         # between you and the boss. Its existing flee vector then points RIGHT.
-        positions_y = (self.floor_y - 190,
-                       self.floor_y - 240,
-                       self.floor_y - 145)
-        y = positions_y[self.american_count % len(positions_y)]
+        behind_x, above_floor, speed = (
+            AMERICAN_APPROACHES[self.american_count % len(AMERICAN_APPROACHES)]
+        )
         self.american_count += 1
         goose = HomingEnemy(
             name=f"American Homing Goose {self.american_count}",
-            # Spawn behind the left-facing boss; geese will approach
-            # Beowulf from the far right, instead of appearing on the
-            # arena's aiming platforms. Their collision with the boss
-            # matters only after a bark makes them flee back toward it.
-            position=(self.boss.rect.right + AMERICAN_SPAWN_BEHIND_BOSS, y),
+            # Each goose enters from a different height *behind* the boss.
+            # Homing trajectories naturally converge on Beowulf's location.
+            position=(
+                self.boss.rect.right + behind_x,
+                max(20.0, self.floor_y - above_floor),
+            ),
             species="american",
-            speed=195.0,
-            detection_radius=float("inf"),  # Chase regardless of distance.
+            speed=speed,
+            detection_radius=float("inf"),
             flee_speed=750.0,
             flee_duration=2.0,
         )
@@ -213,15 +233,35 @@ class BossEncounter:
     def _spawn_canada(self, level):
         self.canada_count += 1
         goose = MarchingCanadaGoose(
-            position=(self.boss.rect.left - 95, self.floor_y - 42),
+            position=(self.boss.rect.left + CANADA_SPAWN_BEHIND_BOSS, self.floor_y - 42),
             speed=220.0 + 15.0 * (self.canada_count % 3),
         )
         level.enemies.add(goose)
 
-    def _spawn_laser(self, level):
-        bolt = LaserBolt(self.boss.eye_world, self.aim_point)
+    def _fire_burst_shot(self, level):
+        """Fire the next laser in the current three-shot sweep."""
+        origin = self.boss.eye_world
+        direction = pygame.Vector2(self.aim_point) - origin
+        if direction.length_squared() <= 1e-8:
+            direction = pygame.Vector2(-1, 0)
+        direction = direction.normalize()
+
+        angle = self.burst_angles[self.burst_shot_index]
+        direction = direction.rotate(angle)
+        bolt = LaserBolt(origin, origin + direction * 1500.0)
         self.lasers.add(bolt)
-        level.hazards.add(bolt)  # Reuses the existing faint-on-hazard logic.
+        level.hazards.add(bolt)  # Normal hazard/faint collision handling.
+        self.burst_shot_index += 1
+
+    def _start_laser_burst(self, level):
+        """Lock a volley pattern and fire its first shot immediately."""
+        self.burst_angles = LASER_BURST_PATTERNS[
+            self.burst_number % len(LASER_BURST_PATTERNS)
+        ]
+        self.burst_number += 1
+        self.burst_shot_index = 0
+        self._fire_burst_shot(level)
+        self.burst_shot_remaining = LASER_BURST_SPACING
 
     def update(self, dt, player, level):
         if self.defeated:
@@ -235,7 +275,7 @@ class BossEncounter:
             living = [e for e in level.enemies
                       if type(e) is HomingEnemy and e.species is GooseSpecies.AMERICAN
                       and not e.scared]
-            if len(living) < 3:
+            if len(living) < AMERICAN_MAX_ACTIVE:
                 self._spawn_american(level)
             self.american_remaining += AMERICAN_INTERVAL
 
@@ -244,16 +284,29 @@ class BossEncounter:
             self._spawn_canada(level)
             self.canada_remaining += CANADA_INTERVAL
 
+        # Three-phase attack: telegraph -> rapid volley -> cooldown.
+        # The target is locked during the telegraph, not updated for every
+        # shot. This keeps a faster volley dodgeable rather than unavoidable.
         if self.windup_remaining > 0.0:
             self.windup_remaining -= dt
             if self.windup_remaining <= 0.0:
-                self._spawn_laser(level)
-                self.aim_point = None
-                self.laser_remaining = LASER_INTERVAL
+                self._start_laser_burst(level)
+
+        elif self.aim_point is not None:
+            # A burst is active. Fire the remaining bolts in sequence.
+            self.burst_shot_remaining -= dt
+            if self.burst_shot_remaining <= 0.0:
+                self._fire_burst_shot(level)
+                if self.burst_shot_index == len(self.burst_angles):
+                    self.aim_point = None
+                    self.laser_remaining = LASER_INTERVAL
+                else:
+                    self.burst_shot_remaining += LASER_BURST_SPACING
+
         else:
             self.laser_remaining -= dt
             if self.laser_remaining <= 0.0:
-                # Lock the target NOW. Beowulf has time to dodge the marked shot.
+                # Lock Beowulf's current position; warn before the volley.
                 self.aim_point = (
                     pygame.Vector2(player.position) + player.avatar_extent / 2
                 )
@@ -289,11 +342,28 @@ class BossEncounter:
                     return
 
     def draw_warning(self, screen, camera):
-        if self.aim_point is None or self.defeated:
+        if self.windup_remaining <= 0.0 or self.defeated:
             return
-        origin = camera.world_to_screen(self.boss.eye_world)
-        target = camera.world_to_screen(self.aim_point)
-        pygame.draw.line(screen, (255, 205, 65), origin, target, 3)
+
+        # Preview the center ray and the outer edges of the pending volley.
+        # This conveys the spread before the three rapid shots start.
+        origin_world = self.boss.eye_world
+        center_direction = pygame.Vector2(self.aim_point) - origin_world
+        if center_direction.length_squared() <= 1e-8:
+            center_direction = pygame.Vector2(-1, 0)
+        center_direction = center_direction.normalize()
+        origin = camera.world_to_screen(origin_world)
+        pattern = LASER_BURST_PATTERNS[
+            self.burst_number % len(LASER_BURST_PATTERNS)
+        ]
+        for angle in (min(pattern), 0.0, max(pattern)):
+            end_world = origin_world + center_direction.rotate(angle) * 1400.0
+            end = camera.world_to_screen(end_world)
+            pygame.draw.line(
+                screen,
+                (255, 205, 65) if angle == 0.0 else (190, 150, 70),
+                origin, end, 3 if angle == 0.0 else 1,
+            )
         pygame.draw.circle(screen, (255, 75, 25),
                            (round(origin.x), round(origin.y)), 9, 3)
 
@@ -307,7 +377,7 @@ class BossEncounter:
         pygame.draw.rect(screen, (248, 238, 208), panel, 3)
         if self._hud_hp != self.boss.health:
             self._hud_title = self._hud_font.render(
-                f"GIANT CANADA GOOSE   {self.boss.health}/{self.boss.max_health}",
+                f"O CANADA   {self.boss.health}/{self.boss.max_health}",
                 True, (248, 238, 208),
             )
             self._hud_hp = self.boss.health
